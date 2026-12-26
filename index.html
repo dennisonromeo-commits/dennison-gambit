@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Dennison Gambit · Caro-Kann ICBM Variation</title>
+<meta name="description" content="The Dennison Gambit: 6.Nxf7!! in the Caro-Kann ICBM Variation. If Black takes with the king, every legal reply to 7.Qh5+ is forced checkmate.">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+<link rel="stylesheet" href="vendor/chessground/chessground.chessnut.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top"><span class="brand-mark">DG</span><span>The Dennison Gambit</span></a>
+  <nav aria-label="Sections">
+    <a href="#board">The Board</a>
+    <a href="#record">Record</a>
+    <a href="#victories">Victories</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker">Caro-Kann · ICBM Variation · 6.Nxf7!!</p>
+    <h1>The Dennison<br>Gambit</h1>
+    <p class="line mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 <span class="sac">6.Nxf7!!</span></p>
+    <p class="deck">One game in the master Explorer. 100% win rate. If they take with the king, every legal move is forced checkmate.</p>
+  </div>
+  <div class="hero-board" aria-hidden="true">
+    <div class="frame"><div id="hero-board" class="board"></div></div>
+    <p class="caption"><span class="mono sac">6.Nxf7!!</span> The knight lands on f7. Black to move.</p>
+  </div>
+  <dl class="strip" id="strip"></dl>
+</section>
+
+<section id="board" class="section">
+  <div class="sec-head">
+    <p class="kicker">Interactive Board</p>
+    <h2>Try to Survive <span class="mono">7.Qh5+</span></h2>
+    <p class="lede">After <span class="mono">6...Kxf7 7.Qh5+</span>, Black has three legal moves. Each one is forced mate.</p>
+  </div>
+
+  <div class="modes" role="tablist" aria-label="Board mode">
+    <button role="tab" id="mode-explore" class="mode on" aria-selected="true" data-mode="explore">Explore the 3 Forced Mates</button>
+    <button role="tab" id="mode-play" class="mode" aria-selected="false" data-mode="play">Play Black vs. the Gambit</button>
+  </div>
+
+  <div class="stage">
+    <div class="board-col">
+      <div class="frame"><div id="main-board" class="board"></div></div>
+      <div class="controls">
+        <button id="btn-start" aria-label="Start position">|&lsaquo;</button>
+        <button id="btn-prev" aria-label="Previous move">&lsaquo;</button>
+        <button id="btn-next" aria-label="Next move">&rsaquo;</button>
+        <button id="btn-end" aria-label="Final position">&rsaquo;|</button>
+        <button id="btn-play" class="wide">Play</button>
+        <button id="btn-reset" class="wide">Reset</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="explore-ui">
+        <div class="tabs" role="tablist" aria-label="Forced mate lines">
+          <button role="tab" class="tab on" data-line="g6" aria-selected="true"><span class="mono">7...g6</span><small>Mate in 1</small></button>
+          <button role="tab" class="tab" data-line="ke6" aria-selected="false"><span class="mono">7...Ke6</span><small>Mate in 4</small></button>
+          <button role="tab" class="tab" data-line="kf6" aria-selected="false"><span class="mono">7...Kf6</span><small>Mate in 5</small></button>
+        </div>
+      </div>
+      <div id="play-ui" hidden>
+        <p class="play-intro">You are Black. The position is after <span class="mono">7.Qh5+</span>. Move any Black piece. White answers every legal reply with the forced mate.</p>
+        <button id="btn-again" class="ghost">Try again</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="comment" id="comment"></p>
+      <div class="movelist mono" id="movelist" aria-label="Moves"></div>
+    </div>
+  </div>
+</section>
+
+<section id="record" class="section">
+  <div class="sec-head">
+    <p class="kicker">All-Time Record</p>
+    <h2>The Numbers</h2>
+    <p class="lede">Every recorded game on Chess.com and Lichess through December 23, 2026. White is the gambit player.</p>
+  </div>
+  <div class="records" id="records"></div>
+  <div class="replies">
+    <h3>Black’s reply to <span class="mono">7.Qh5+</span></h3>
+    <div class="reply-grid" id="reply-grid"></div>
+  </div>
+  <p class="fine" id="record-note"></p>
+</section>
+
+<section id="victories" class="section">
+  <div class="sec-head">
+    <p class="kicker">Signature Victories</p>
+    <h2>Four Checkmates</h2>
+    <p class="lede">Choose a game to replay it on the board.</p>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="stage replay" id="replay-stage" hidden>
+    <div class="board-col">
+      <div class="frame"><div id="replay-board" class="board"></div></div>
+      <div class="controls">
+        <button id="rp-start" aria-label="Start position">|&lsaquo;</button>
+        <button id="rp-prev" aria-label="Previous move">&lsaquo;</button>
+        <button id="rp-next" aria-label="Next move">&rsaquo;</button>
+        <button id="rp-end" aria-label="Final position">&rsaquo;|</button>
+        <button id="rp-play" class="wide">Play</button>
+      </div>
+    </div>
+    <div class="panel">
+      <p class="kicker" id="rp-branch"></p>
+      <h3 id="rp-title"></h3>
+      <p class="meta" id="rp-meta"></p>
+      <p class="comment" id="rp-comment"></p>
+      <div class="movelist mono" id="rp-movelist"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 6.Nxf7!! Kxf7 7.Qh5+</p>
+  <p>The Dennison Gambit. Opponents are listed only by rating. Board by chessground, rules by chess.js, pieces by Chessnut.</p>
+</footer>
+</body>
+</html>
