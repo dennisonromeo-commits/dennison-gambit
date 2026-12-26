@@ -2,154 +2,367 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Romeo’s Mate · Forced-Mate Finish to the Caro-Kann ICBM</title>
 <meta name="description" content="Romeo’s Mate: the 7.Qh5+ forced-checkmate finish to the Caro-Kann ICBM. After 6.Nxf7 Kxf7, every legal reply to 7.Qh5+ is forced checkmate in 5 or fewer.">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#5A1420">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
 <link rel="stylesheet" href="vendor/chessground/chessground.chessnut.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/app.js"></script>
 </head>
-<body>
-<header class="top">
-  <a class="brand" href="#top"><span class="brand-mark">RM</span><span>Romeo’s Mate</span><span class="brand-aka">Caro-Kann ICBM</span></a>
-  <nav aria-label="Sections">
-    <a href="#board">The Board</a>
-    <a href="#record">Record</a>
-    <a href="#global">Global</a>
-    <a href="#victories">Victories</a>
+<body data-chapter="cover">
+<a class="skip-link" href="#board">Skip to the interactive board</a>
+
+<!-- Single shared WebGL2 canvas for page curl, shimmer, and chapter transitions -->
+<canvas id="gl-stage" class="gl-stage" aria-hidden="true"></canvas>
+
+<!-- Unbroken Gold Comet Line: one continuous scroll progress thread across all chapters -->
+<div id="comet-rail" class="comet-rail" aria-hidden="true">
+  <div class="comet-track">
+    <div class="comet-fill" id="comet-fill"></div>
+    <div class="comet-head" id="comet-head"></div>
+  </div>
+</div>
+
+<!-- Desktop illuminated header (phones use thumb-reachable bottom ribbon bookmark) -->
+<header class="top-bar">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">RM</span>
+    <span class="brand-name">Romeo’s Mate</span>
+    <span class="brand-aka">Caro-Kann ICBM</span>
+  </a>
+  <nav class="desk-nav" aria-label="Chapters">
+    <a href="#gift">I. The Gift</a>
+    <a href="#board">II. Three Doors</a>
+    <a href="#record">III. The Ledger</a>
+    <a href="#global">IV. The Map</a>
+    <a href="#victories">V. The Tapestries</a>
   </nav>
+  <button id="btn-sound" class="sound-bell" type="button" aria-pressed="false" aria-label="Toggle sound effects (currently off)" title="Sound off">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      <line class="bell-slash" x1="3" y1="3" x2="21" y2="21"/>
+    </svg>
+  </button>
 </header>
 
 <main id="top">
-<section class="hero">
-  <div class="hero-copy">
-    <p class="kicker">Caro-Kann ICBM · 6.Nxf7!! Kxf7 7.Qh5+</p>
-    <h1>Romeo’s<br>Mate</h1>
-    <p class="aka">The forced-mate finish to the <span>Caro-Kann ICBM</span></p>
-    <p class="line mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 <span class="sac">6.Nxf7!!</span></p>
-    <p class="deck">The Caro-Kann ICBM sets the trap with <span class="mono">6.Nxf7 Kxf7</span>. After <span class="mono">7.Qh5+</span>, every legal Black move is forced checkmate in 5 or fewer.</p>
-  </div>
-  <div class="hero-board" aria-hidden="true">
-    <div class="frame"><div id="hero-board" class="board"></div></div>
-    <p class="caption"><span class="mono sac">6.Nxf7!!</span> The knight lands on f7. Black to move.</p>
-  </div>
-  <dl class="strip" id="strip"></dl>
-</section>
 
-<section id="board" class="section">
-  <div class="sec-head">
-    <p class="kicker">Interactive Board · Romeo’s Mate</p>
-    <h2>Try to Survive <span class="mono">7.Qh5+</span></h2>
-    <p class="lede">Romeo’s Mate is the forced checkmate after <span class="mono">6.Nxf7 Kxf7 7.Qh5+</span>. Black has three legal moves, and each one is forced mate.</p>
-  </div>
+  <!-- ==================== COVER: OPENING INTO CHAPTER I ==================== -->
+  <section id="cover" class="chapter chapter-cover" data-chapter="cover" aria-label="Book Cover">
+    <div class="cover-pin">
+      <div class="cover-stage" id="cover-stage">
+        <!-- Underlying painted illustration revealed as the leather cover swings open -->
+        <div class="cover-inside" id="cover-inside" aria-hidden="true">
+          <picture>
+            <source media="(min-width: 768px)" srcset="img/art/lapis-night-desk.webp" type="image/webp">
+            <img src="img/art/lapis-night-phone.webp" alt="" width="720" height="1280" decoding="async" fetchpriority="high">
+          </picture>
+        </div>
 
-  <div class="modes" role="tablist" aria-label="Board mode">
-    <button role="tab" id="mode-explore" class="mode on" aria-selected="true" data-mode="explore">Explore the 3 Forced Mates</button>
-    <button role="tab" id="mode-play" class="mode" aria-selected="false" data-mode="play">Play Black vs. Romeo’s Mate</button>
-  </div>
+        <!-- 3D hinged tooled oxblood leather cover -->
+        <div class="book-leaf" id="book-leaf">
+          <div class="book-front">
+            <picture class="book-plate" aria-hidden="true">
+              <source media="(min-width: 768px)" srcset="img/art/cover-desk.webp" type="image/webp">
+              <img src="img/art/cover-phone.webp" alt="" width="720" height="1280" decoding="async" fetchpriority="high">
+            </picture>
+            <div class="gold-shimmer" id="cover-shimmer" aria-hidden="true"></div>
+            <div class="book-clasp clasp-top" id="clasp-top" aria-hidden="true"></div>
+            <div class="book-clasp clasp-bot" id="clasp-bot" aria-hidden="true"></div>
 
-  <div class="stage">
-    <div class="board-col">
-      <div class="frame"><div id="main-board" class="board"></div></div>
-      <div class="controls">
-        <button id="btn-start" aria-label="Start position">|&lsaquo;</button>
-        <button id="btn-prev" aria-label="Previous move">&lsaquo;</button>
-        <button id="btn-next" aria-label="Next move">&rsaquo;</button>
-        <button id="btn-end" aria-label="Final position">&rsaquo;|</button>
-        <button id="btn-play" class="wide">Play</button>
-        <button id="btn-reset" class="wide">Reset</button>
-      </div>
-    </div>
-    <div class="panel">
-      <div id="explore-ui">
-        <div class="tabs" role="tablist" aria-label="Forced mate lines">
-          <button role="tab" class="tab on" data-line="g6" aria-selected="true"><span class="mono">7...g6</span><small>Mate in 1</small></button>
-          <button role="tab" class="tab" data-line="ke6" aria-selected="false"><span class="mono">7...Ke6</span><small>Mate in 4</small></button>
-          <button role="tab" class="tab" data-line="kf6" aria-selected="false"><span class="mono">7...Kf6</span><small>Mate in 5</small></button>
+            <div class="cover-inscription">
+              <p class="rubric cover-rubric">Here begins the tale of a knight who gave himself away, and the king who took the gift.</p>
+              <div class="cover-plaque">
+                <p class="kicker">Caro-Kann ICBM · <span class="num-txt">6.Nxf7!! Kxf7 7.Qh5+</span></p>
+                <h1 class="display-title cover-title">Romeo’s Mate</h1>
+                <p class="cover-sub">The forced-mate finish to the Caro-Kann ICBM</p>
+              </div>
+              <div class="cover-actions">
+                <a class="scroll-cue" href="#gift" id="btn-open-book">Scroll to unlatch</a>
+                <a class="cover-skip" href="#board">Jump to the board</a>
+              </div>
+            </div>
+          </div>
+          <div class="book-back" aria-hidden="true"></div>
         </div>
       </div>
-      <div id="play-ui" hidden>
-        <p class="play-intro">You are Black. The position is after <span class="mono">7.Qh5+</span>. Move any Black piece. White answers every legal reply with the forced mate.</p>
-        <button id="btn-again" class="ghost">Try again</button>
-      </div>
-      <p class="status" id="status" aria-live="polite"></p>
-      <p class="comment" id="comment"></p>
-      <div class="movelist mono" id="movelist" aria-label="Moves"></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="record" class="section">
-  <div class="sec-head">
-    <p class="kicker">All-Time Record</p>
-    <h2>The Numbers</h2>
-    <p class="lede">Every recorded game on Chess.com and Lichess through December 23, 2026. White plays the Caro-Kann ICBM.</p>
-  </div>
-  <div class="records" id="records"></div>
-  <div class="replies">
-    <h3>Black’s reply to <span class="mono">7.Qh5+</span></h3>
-    <div class="reply-grid" id="reply-grid"></div>
-  </div>
-  <p class="fine" id="record-note"></p>
-</section>
+  <!-- ==================== CHAPTER I: THE GIFT (HERO) ==================== -->
+  <section id="gift" class="chapter chapter-gift" data-chapter="gift" aria-label="Chapter I: The Gift">
+    <div class="gift-pin">
+      <div class="gift-stage" id="gift-stage">
+        <!-- Layered hand-cut paper diorama -->
+        <div class="diorama" aria-hidden="true">
+          <div class="dio-layer dio-sky" id="dio-sky">
+            <picture>
+              <source media="(min-width: 768px)" srcset="img/art/lapis-night-desk.webp" type="image/webp">
+              <img src="img/art/lapis-night-phone.webp" alt="" width="720" height="1280" decoding="async">
+            </picture>
+          </div>
+          <div class="dio-layer dio-castle-far" id="dio-castle-far">
+            <img src="img/art/castle.webp" alt="" width="640" height="895" decoding="async">
+          </div>
+          <div class="dio-layer dio-castle-near" id="dio-castle-near">
+            <img src="img/art/castle.webp" alt="" width="640" height="895" decoding="async">
+          </div>
+          <div class="dio-layer dio-banners" id="dio-banners">
+            <div class="banner banner-l"></div>
+            <div class="banner banner-r"></div>
+          </div>
+          <div class="dio-comet" id="dio-comet">
+            <div class="dio-comet-tail"></div>
+            <div class="dio-comet-core"></div>
+          </div>
+          <div class="dio-sparks" id="dio-sparks"></div>
+          <img class="dio-horse" id="dio-horse" src="img/art/warhorse.webp" alt="" width="540" height="586" decoding="async">
+          <img class="dio-king" id="dio-king" src="img/art/black-king.webp" alt="" width="640" height="683" decoding="async">
+        </div>
 
+        <!-- Foreground storybook content + live hero chessground board -->
+        <div class="gift-content">
+          <div class="gift-head">
+            <p class="chapter-num">Chapter I · The Gift</p>
+            <p class="rubric">The knight lands on f7 and asks for nothing. The king can't help himself.</p>
+            <h2 class="display-title gift-title">Romeo’s Mate</h2>
+            <p class="aka">The forced-mate finish to the <span>Caro-Kann ICBM</span></p>
+          </div>
 
-<section id="global" class="section">
-  <div class="sec-head">
-    <p class="kicker">Global Lichess Database</p>
-    <h2>The Funnel &amp; Field vs. Your Record</h2>
-    <p class="lede">The Caro-Kann ICBM sets the trap with <span class="mono">6.Nxf7 Kxf7</span>. Then 88.6% of White players settle for <span class="mono">7.Bg6+</span>, and the 9.9% who play <span class="mono">7.Qh5+</span> trigger Romeo’s Mate: forced checkmate in 5 or fewer against every legal Black defense.</p>
-  </div>
+          <div class="hero-board-wrap">
+            <div class="board-frame gilded-frame" id="hero-frame">
+              <div id="hero-board" class="board"></div>
+              <div class="impact-ring" id="hero-impact" aria-hidden="true"></div>
+            </div>
+            <p class="caption" id="hero-caption"><span class="moves sac">6.Nxf7!!</span> The knight lands on f7. Black to move.</p>
+            <p class="line moves">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 <span class="sac">6.Nxf7!!</span></p>
+          </div>
 
-  <div class="funnel-block">
-    <h3>How often players fall into it</h3>
-    <p class="subline">Share of games that continued with that move, from the position named in the first column.</p>
-    <div class="funnel" id="funnel"></div>
-  </div>
+          <p class="deck"><span class="dropcap" aria-hidden="true">T</span>he Caro-Kann ICBM sets the trap with <span class="moves">6.Nxf7 Kxf7</span>. After <span class="moves">7.Qh5+</span>, every legal Black move is forced checkmate in 5 or fewer.</p>
 
-  <div class="field">
-    <h3>Global Lichess field vs. your record after <span class="mono">7.Qh5+</span></h3>
-    <p class="subline">White’s win rate against each legal reply. Every one of them is forced mate.</p>
-    <div class="compare" id="compare"></div>
-  </div>
-  <p class="fine" id="global-note"></p>
-</section>
-
-<section id="victories" class="section">
-  <div class="sec-head">
-    <p class="kicker">Signature Victories</p>
-    <h2>Four Checkmates</h2>
-    <p class="lede">Choose a game to replay it on the board.</p>
-  </div>
-  <div class="cards" id="cards"></div>
-  <div class="stage replay" id="replay-stage" hidden>
-    <div class="board-col">
-      <div class="frame"><div id="replay-board" class="board"></div></div>
-      <div class="controls">
-        <button id="rp-start" aria-label="Start position">|&lsaquo;</button>
-        <button id="rp-prev" aria-label="Previous move">&lsaquo;</button>
-        <button id="rp-next" aria-label="Next move">&rsaquo;</button>
-        <button id="rp-end" aria-label="Final position">&rsaquo;|</button>
-        <button id="rp-play" class="wide">Play</button>
+          <!-- 4 Headline Stats as Hanging Heraldic Shields -->
+          <dl class="strip shields" id="strip" aria-label="Headline statistics"></dl>
+        </div>
       </div>
     </div>
-    <div class="panel">
-      <p class="kicker" id="rp-branch"></p>
-      <h3 id="rp-title"></h3>
-      <p class="meta" id="rp-meta"></p>
-      <p class="comment" id="rp-comment"></p>
-      <div class="movelist mono" id="rp-movelist"></div>
+  </section>
+
+  <!-- ==================== TRANSITION I -> II: REAL WEBGL PAGE CURL ==================== -->
+  <div id="curl-stage" class="curl-stage" data-chapter="gift" aria-hidden="true">
+    <div class="curl-pin">
+      <div class="curl-under">
+        <picture>
+          <source media="(min-width: 768px)" srcset="img/art/ch2-hall-desk.webp" type="image/webp">
+          <img src="img/art/ch2-hall-phone.webp" alt="" width="720" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <div class="curl-under-label">
+          <span class="chapter-num">Chapter II</span>
+          <span class="display-title">Three Doors</span>
+        </div>
+      </div>
+      <!-- CSS fallback sheet when WebGL is off or reduced motion is on -->
+      <div class="curl-css-sheet" id="curl-css-sheet">
+        <div class="curl-css-front">
+          <img src="img/art/lapis-night-phone.webp" alt="" width="720" height="1280" decoding="async">
+        </div>
+        <div class="curl-css-back"></div>
+      </div>
     </div>
   </div>
-</section>
+
+  <!-- ==================== CHAPTER II: THREE DOORS (#board) ==================== -->
+  <section id="board" class="chapter chapter-doors" data-chapter="doors" aria-label="Chapter II: Three Doors">
+    <div class="doors-backdrop" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 768px)" srcset="img/art/ch2-hall-desk.webp" type="image/webp">
+        <img src="img/art/ch2-hall-phone.webp" alt="" width="720" height="1280" loading="lazy" decoding="async">
+      </picture>
+    </div>
+
+    <div class="chapter-inner">
+      <div class="sec-head">
+        <p class="chapter-num">Chapter II · Three Doors</p>
+        <p class="rubric">Three doors stand open. None of them leads home.</p>
+        <p class="kicker">Interactive Board · Romeo’s Mate</p>
+        <h2 class="display-title">Try to Survive <span class="moves">7.Qh5+</span></h2>
+        <p class="lede">Romeo’s Mate is the forced checkmate after <span class="moves">6.Nxf7 Kxf7 7.Qh5+</span>. Black has three legal moves, and each one is forced mate.</p>
+      </div>
+
+      <div class="modes" role="tablist" aria-label="Board mode">
+        <button role="tab" id="mode-explore" class="mode on" aria-selected="true" data-mode="explore" type="button">Explore the 3 Forced Mates</button>
+        <button role="tab" id="mode-play" class="mode" aria-selected="false" data-mode="play" type="button">Play Black vs. Romeo’s Mate</button>
+      </div>
+
+      <div class="stage" id="main-stage">
+        <div class="board-col">
+          <div class="board-frame gilded-frame">
+            <div id="main-board" class="board"></div>
+          </div>
+          <div class="controls" aria-label="Board controls">
+            <button id="btn-start" type="button" aria-label="Start position">|&lsaquo;</button>
+            <button id="btn-prev" type="button" aria-label="Previous move">&lsaquo;</button>
+            <button id="btn-next" type="button" aria-label="Next move">&rsaquo;</button>
+            <button id="btn-end" type="button" aria-label="Final position">&rsaquo;|</button>
+            <button id="btn-play" type="button" class="wide">Play</button>
+            <button id="btn-reset" type="button" class="wide">Reset</button>
+          </div>
+        </div>
+        <div class="panel parchment-panel">
+          <div id="explore-ui">
+            <div class="tabs doors-tabs" role="tablist" aria-label="Forced mate lines">
+              <button role="tab" class="tab door-tab on" data-line="g6" aria-selected="true" type="button">
+                <span class="door-arch" aria-hidden="true"></span>
+                <span class="moves">7...g6</span>
+                <small>Mate in 1</small>
+              </button>
+              <button role="tab" class="tab door-tab" data-line="ke6" aria-selected="false" type="button">
+                <span class="door-arch" aria-hidden="true"></span>
+                <span class="moves">7...Ke6</span>
+                <small>Mate in 4</small>
+              </button>
+              <button role="tab" class="tab door-tab" data-line="kf6" aria-selected="false" type="button">
+                <span class="door-arch" aria-hidden="true"></span>
+                <span class="moves">7...Kf6</span>
+                <small>Mate in 5</small>
+              </button>
+            </div>
+          </div>
+          <div id="play-ui" hidden>
+            <p class="play-intro">You are Black. The position is after <span class="moves">7.Qh5+</span>. Move any Black piece. White answers every legal reply with the forced mate.</p>
+            <button id="btn-again" class="ghost" type="button">Try again</button>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+          <p class="comment" id="comment"></p>
+          <div class="movelist moves" id="movelist" aria-label="Moves"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER III: THE LEDGER (#record) ==================== -->
+  <section id="record" class="chapter chapter-ledger" data-chapter="ledger" aria-label="Chapter III: The Ledger">
+    <div class="chapter-inner">
+      <div class="sec-head">
+        <p class="chapter-num">Chapter III · The Ledger</p>
+        <p class="rubric">The scribe has counted every battle, the lost ones too.</p>
+        <p class="kicker">All-Time Record</p>
+        <h2 class="display-title">The Numbers</h2>
+        <p class="lede"><span class="dropcap" aria-hidden="true">E</span>very recorded game on Chess.com and Lichess through December 23, 2026. White plays the Caro-Kann ICBM.</p>
+      </div>
+      <div class="records" id="records"></div>
+      <div class="replies">
+        <h3>Black’s reply to <span class="moves">7.Qh5+</span></h3>
+        <div class="reply-grid" id="reply-grid"></div>
+      </div>
+      <p class="fine" id="record-note"></p>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER IV: THE MAP (#global) ==================== -->
+  <section id="global" class="chapter chapter-map" data-chapter="map" aria-label="Chapter IV: The Map">
+    <div class="chapter-inner">
+      <div class="sec-head">
+        <p class="chapter-num">Chapter IV · The Map</p>
+        <p class="rubric">Nearly nine in ten riders turn for g6. Fewer than one in ten find the road to h5.</p>
+        <p class="kicker">Global Lichess Database</p>
+        <h2 class="display-title">The Funnel &amp; Field vs. Romeo’s Record</h2>
+        <p class="lede" id="global-lede">The Caro-Kann ICBM sets the trap with <span class="moves">6.Nxf7 Kxf7</span>. Then <span class="num-txt" data-stat="global-bg6">—</span> of White players settle for <span class="moves">7.Bg6+</span>, and the <span class="num-txt" data-stat="global-qh5">—</span> who play <span class="moves">7.Qh5+</span> trigger Romeo’s Mate: forced checkmate in 5 or fewer against every legal Black defense.</p>
+      </div>
+
+      <div class="funnel-block">
+        <h3>How often players fall into it</h3>
+        <p class="subline">Share of games that continued with that move, from the position named in the first column.</p>
+        <div class="funnel" id="funnel"></div>
+      </div>
+
+      <div class="field">
+        <h3>Global Lichess field vs. Romeo’s record after <span class="moves">7.Qh5+</span></h3>
+        <p class="subline">White’s win rate against each legal reply. Every one of them is forced mate.</p>
+        <div class="compare" id="compare"></div>
+      </div>
+      <p class="fine" id="global-note"></p>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER V: THE TAPESTRIES (#victories) ==================== -->
+  <section id="victories" class="chapter chapter-tapestries" data-chapter="tapestries" aria-label="Chapter V: The Tapestries">
+    <div class="chapter-inner">
+      <div class="sec-head">
+        <p class="chapter-num">Chapter V · The Tapestries</p>
+        <p class="rubric">Four kings, woven into the wall where they fell.</p>
+        <p class="kicker">Signature Victories</p>
+        <h2 class="display-title">Four Checkmates</h2>
+        <p class="lede">Choose a game to replay it on the board.</p>
+      </div>
+
+      <div class="cards-rail-wrap">
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <div class="stage replay" id="replay-stage" hidden>
+        <div class="board-col">
+          <div class="board-frame gilded-frame">
+            <div id="replay-board" class="board"></div>
+          </div>
+          <div class="controls" aria-label="Replay controls">
+            <button id="rp-start" type="button" aria-label="Start position">|&lsaquo;</button>
+            <button id="rp-prev" type="button" aria-label="Previous move">&lsaquo;</button>
+            <button id="rp-next" type="button" aria-label="Next move">&rsaquo;</button>
+            <button id="rp-end" type="button" aria-label="Final position">&rsaquo;|</button>
+            <button id="rp-play" type="button" class="wide">Play</button>
+          </div>
+        </div>
+        <div class="panel parchment-panel">
+          <p class="kicker" id="rp-branch"></p>
+          <h3 id="rp-title"></h3>
+          <p class="meta" id="rp-meta"></p>
+          <p class="comment" id="rp-comment"></p>
+          <div class="movelist moves" id="rp-movelist" aria-label="Replay moves"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <p class="mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 6.Nxf7!! Kxf7 7.Qh5+</p>
-  <p>Romeo’s Mate, the forced-mate finish to the Caro-Kann ICBM. Opponents are listed only by rating. Board by chessground, rules by chess.js, pieces by Chessnut.</p>
+<!-- ==================== COLOPHON ==================== -->
+<footer id="colophon" class="chapter chapter-colophon" data-chapter="colophon">
+  <div class="colophon-inner">
+    <div class="wax-seal" aria-hidden="true">RM</div>
+    <p class="rubric">Here ends the tale. Turn back, and try to survive it.</p>
+    <p class="moves colophon-line">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 6.Nxf7!! Kxf7 7.Qh5+</p>
+    <a class="turn-back" href="#board">Turn back to the Three Doors</a>
+    <p class="colophon-credit">Romeo’s Mate, the forced-mate finish to the Caro-Kann ICBM. Opponents are listed only by rating. Board by chessground, rules by chess.js, pieces by Chessnut.</p>
+  </div>
 </footer>
+
+<!-- ==================== PHONE THUMB-REACHABLE RIBBON BOOKMARK NAV ==================== -->
+<nav id="ribbon-nav" class="ribbon-nav" aria-label="Storybook contents">
+  <div class="ribbon-bar">
+    <button id="ribbon-toggle" class="ribbon-tab" type="button" aria-expanded="false" aria-controls="toc-drawer">
+      <span class="ribbon-mark" aria-hidden="true">RM</span>
+      <span id="ribbon-current">Cover</span>
+      <span class="ribbon-chev" aria-hidden="true">&#9652;</span>
+    </button>
+    <a class="ribbon-board-btn" href="#board">The Board</a>
+  </div>
+  <div id="toc-drawer" class="toc-drawer" hidden>
+    <div class="toc-head">
+      <span class="display-title">Table of Contents</span>
+      <button id="toc-close" class="toc-close" type="button" aria-label="Close table of contents">&times;</button>
+    </div>
+    <ol class="toc-list">
+      <li><a href="#cover" data-toc="cover"><span class="toc-num">0</span><span><strong>Cover</strong><small>The closed book</small></span></a></li>
+      <li><a href="#gift" data-toc="gift"><span class="toc-num">I</span><span><strong>The Gift</strong><small>1.e4 to 6.Nxf7!! &amp; stats</small></span></a></li>
+      <li><a href="#board" data-toc="doors"><span class="toc-num">II</span><span><strong>Three Doors</strong><small>Explore &amp; Play Black</small></span></a></li>
+      <li><a href="#record" data-toc="ledger"><span class="toc-num">III</span><span><strong>The Ledger</strong><small>Romeo’s all-time record</small></span></a></li>
+      <li><a href="#global" data-toc="map"><span class="toc-num">IV</span><span><strong>The Map</strong><small>Global Lichess funnel</small></span></a></li>
+      <li><a href="#victories" data-toc="tapestries"><span class="toc-num">V</span><span><strong>The Tapestries</strong><small>Four checkmates</small></span></a></li>
+    </ol>
+  </div>
+</nav>
 </body>
 </html>
