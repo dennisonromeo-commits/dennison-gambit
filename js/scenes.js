@@ -79,6 +79,24 @@ export function initScenes({ chess, nav, gl, audio }) {
   const heroImpact = $("hero-impact");
   const curlUnder = document.querySelector(".curl-under");
   const curlCssSheet = $("curl-css-sheet");
+  const inkSec = $("ink-stage");
+  const inkCssBlob = $("ink-css-blob");
+  const inkUnder = inkSec ? inkSec.querySelector(".ink-under") : null;
+  const recordSec = $("record");
+  const owlScribe = $("owl-scribe");
+  const creaseSec = $("crease-stage");
+  const creasePanels = creaseSec ? Array.from(creaseSec.querySelectorAll(".crease-panel")) : [];
+  const creaseRoads = $("crease-roads");
+  const creaseUnder = creaseSec ? creaseSec.querySelector(".crease-under") : null;
+  const mapSec = $("global");
+  const mapBackdrop = $("map-backdrop");
+  const loomSec = $("loom-stage");
+  const loomCssCurtain = $("loom-css-curtain");
+  const loomShuttle = $("loom-shuttle");
+  const loomUnder = loomSec ? loomSec.querySelector(".loom-under") : null;
+  const colophonSec = $("colophon");
+  const colophonCord = $("colophon-cord");
+  const colophonSeal = $("colophon-seal");
   const chapters = Array.from(document.querySelectorAll("[data-chapter]"));
 
   // Measure actual render work time during cover; drop WebGL only on genuinely slow devices
