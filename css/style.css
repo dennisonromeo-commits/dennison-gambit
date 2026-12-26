@@ -1034,10 +1034,10 @@ body.gl-curl-on .curl-css-sheet {
 .cg-wrap cg-board {
   background-color: #EBD3A2;
   background-image: conic-gradient(
-    #EBD3A2 90deg,
-    #9E6234 90deg 180deg,
-    #EBD3A2 180deg 270deg,
-    #9E6234 270deg
+    #9E6234 90deg,
+    #EBD3A2 90deg 180deg,
+    #9E6234 180deg 270deg,
+    #EBD3A2 270deg
   );
   background-size: 25% 25%;
   background-position: 0 0;
