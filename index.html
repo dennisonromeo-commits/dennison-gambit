@@ -289,6 +289,11 @@
         <h2 class="display-title">The Numbers</h2>
         <p class="lede"><span class="dropcap" aria-hidden="true">E</span>very recorded game on Chess.com and Lichess through December 23, 2026. White plays the Caro-Kann ICBM.</p>
       </div>
+
+      <figure class="scriptorium-plate" aria-hidden="true">
+        <img id="owl-scribe" src="img/art/scriptorium-owl.webp" alt="" width="960" height="540" loading="lazy" decoding="async">
+      </figure>
+
       <div class="records" id="records"></div>
       <div class="replies">
         <h3>Black’s reply to <span class="moves">7.Qh5+</span></h3>
@@ -298,8 +303,37 @@
     </div>
   </section>
 
+  <!-- ==================== TRANSITION III -> IV: CREASE UNFOLD (3x2) ==================== -->
+  <div id="crease-stage" class="crease-stage" data-chapter="ledger" aria-hidden="true">
+    <div class="crease-pin">
+      <div class="crease-under">
+        <span class="chapter-num">Chapter IV</span>
+        <span class="display-title">The Map</span>
+      </div>
+      <div class="crease-grid" id="crease-grid">
+        <div class="crease-panel" data-panel="0"></div>
+        <div class="crease-panel" data-panel="1"></div>
+        <div class="crease-panel" data-panel="2"></div>
+        <div class="crease-panel" data-panel="3"></div>
+        <div class="crease-panel" data-panel="4"></div>
+        <div class="crease-panel" data-panel="5"></div>
+      </div>
+      <svg class="crease-roads" id="crease-roads" viewBox="0 0 400 600" preserveAspectRatio="none">
+        <path d="M 200 0 C 160 150, 260 260, 200 380 C 150 470, 220 530, 200 600" />
+        <path d="M 200 380 C 260 440, 320 500, 350 600" />
+      </svg>
+    </div>
+  </div>
+
   <!-- ==================== CHAPTER IV: THE MAP (#global) ==================== -->
   <section id="global" class="chapter chapter-map" data-chapter="map" aria-label="Chapter IV: The Map">
+    <div class="map-backdrop" id="map-backdrop" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 768px)" srcset="img/art/map-terrain-desk.webp" type="image/webp">
+        <img src="img/art/map-terrain-phone.webp" alt="" width="720" height="1280" loading="lazy" decoding="async">
+      </picture>
+    </div>
+
     <div class="chapter-inner">
       <div class="sec-head">
         <p class="chapter-num">Chapter IV · The Map</p>
@@ -311,18 +345,34 @@
 
       <div class="funnel-block">
         <h3>How often players fall into it</h3>
-        <p class="subline">Share of games that continued with that move, from the position named in the first column.</p>
+        <p class="subline">Each crossroads has its own independent denominator from the position named on its signpost.</p>
         <div class="funnel" id="funnel"></div>
       </div>
 
+      <!-- Climax Fork: true proportional road widths for 7.Bg6+ vs 7.Qh5+ -->
+      <div class="climax-fork" id="climax-fork" aria-label="Proportional comparison of 7.Bg6+ versus 7.Qh5+"></div>
+
       <div class="field">
         <h3>Global Lichess field vs. Romeo’s record after <span class="moves">7.Qh5+</span></h3>
-        <p class="subline">White’s win rate against each legal reply. Every one of them is forced mate.</p>
-        <div class="compare" id="compare"></div>
+        <p class="subline">Two lances from a shared zero baseline. Every legal reply is forced mate.</p>
+        <div class="compare joust-list" id="compare"></div>
       </div>
       <p class="fine" id="global-note"></p>
     </div>
   </section>
+
+  <!-- ==================== TRANSITION IV -> V: LOOM WEAVE ==================== -->
+  <div id="loom-stage" class="loom-stage" data-chapter="map" aria-hidden="true">
+    <div class="loom-pin">
+      <div class="loom-under">
+        <span class="chapter-num">Chapter V</span>
+        <span class="display-title">The Tapestries</span>
+      </div>
+      <div class="loom-css-curtain" id="loom-css-curtain">
+        <div class="loom-shuttle" id="loom-shuttle"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== CHAPTER V: THE TAPESTRIES (#victories) ==================== -->
   <section id="victories" class="chapter chapter-tapestries" data-chapter="tapestries" aria-label="Chapter V: The Tapestries">
@@ -332,32 +382,43 @@
         <p class="rubric">Four kings, woven into the wall where they fell.</p>
         <p class="kicker">Signature Victories</p>
         <h2 class="display-title">Four Checkmates</h2>
-        <p class="lede">Choose a game to replay it on the board.</p>
+        <p class="lede">Swipe the hanging tapestries or tap any one to open the full-screen replay board.</p>
       </div>
 
       <div class="cards-rail-wrap">
+        <div class="tapestry-nav" aria-label="Tapestry carousel controls">
+          <button id="tap-prev" type="button" class="tap-arrow" aria-label="Previous tapestry">&lsaquo; Prev</button>
+          <span id="tap-counter" class="tap-counter num-txt">1 / 4</span>
+          <button id="tap-next" type="button" class="tap-arrow" aria-label="Next tapestry">Next &rsaquo;</button>
+        </div>
         <div class="cards" id="cards"></div>
       </div>
 
-      <div class="stage replay" id="replay-stage" hidden>
-        <div class="board-col">
-          <div class="board-frame gilded-frame">
-            <div id="replay-board" class="board"></div>
-          </div>
-          <div class="controls" aria-label="Replay controls">
-            <button id="rp-start" type="button" aria-label="Start position">|&lsaquo;</button>
-            <button id="rp-prev" type="button" aria-label="Previous move">&lsaquo;</button>
-            <button id="rp-next" type="button" aria-label="Next move">&rsaquo;</button>
-            <button id="rp-end" type="button" aria-label="Final position">&rsaquo;|</button>
-            <button id="rp-play" type="button" class="wide">Play</button>
-          </div>
+      <div class="stage replay-stage" id="replay-stage" hidden role="dialog" aria-modal="false" aria-label="Victory replay board">
+        <div class="replay-topbar">
+          <span class="kicker" id="rp-branch"></span>
+          <button id="rp-close" type="button" class="rp-close-btn" aria-label="Close replay board">&times; Close</button>
         </div>
-        <div class="panel parchment-panel">
-          <p class="kicker" id="rp-branch"></p>
-          <h3 id="rp-title"></h3>
-          <p class="meta" id="rp-meta"></p>
-          <p class="comment" id="rp-comment"></p>
-          <div class="movelist moves" id="rp-movelist" aria-label="Replay moves"></div>
+        <div class="replay-grid">
+          <div class="board-col">
+            <div class="board-frame gilded-frame" id="replay-frame">
+              <div id="replay-board" class="board"></div>
+              <svg id="replay-fx" class="board-fx-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            </div>
+            <div class="controls" aria-label="Replay controls">
+              <button id="rp-start" type="button" aria-label="Start position">|&lsaquo;</button>
+              <button id="rp-prev" type="button" aria-label="Previous move">&lsaquo;</button>
+              <button id="rp-next" type="button" aria-label="Next move">&rsaquo;</button>
+              <button id="rp-end" type="button" aria-label="Final position">&rsaquo;|</button>
+              <button id="rp-play" type="button" class="wide">Play</button>
+            </div>
+          </div>
+          <div class="panel parchment-panel">
+            <h3 id="rp-title"></h3>
+            <p class="meta" id="rp-meta"></p>
+            <p class="comment" id="rp-comment"></p>
+            <div class="movelist moves" id="rp-movelist" aria-label="Replay moves"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -366,8 +427,9 @@
 
 <!-- ==================== COLOPHON ==================== -->
 <footer id="colophon" class="chapter chapter-colophon" data-chapter="colophon">
-  <div class="colophon-inner">
-    <div class="wax-seal" aria-hidden="true">RM</div>
+  <div class="colophon-inner" id="colophon-inner">
+    <div class="colophon-cord" id="colophon-cord" aria-hidden="true"></div>
+    <div class="wax-seal" id="colophon-seal" aria-hidden="true">RM</div>
     <p class="rubric">Here ends the tale. Turn back, and try to survive it.</p>
     <p class="moves colophon-line">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 6.Nxf7!! Kxf7 7.Qh5+</p>
     <a class="turn-back" href="#board">Turn back to the Three Doors</a>

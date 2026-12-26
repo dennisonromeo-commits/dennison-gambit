@@ -276,6 +276,111 @@ export function initScenes({ chess, nav, gl }) {
       }
     }
 
+
+    // 7. Chapter III: Owl quill tilt & heraldic pennant unfurl on scroll
+    if (recordSec) {
+      const rr = recordSec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const inView = rr.top < vh && rr.bottom > 0;
+      if (inView) {
+        const rp = clamp01((vh - rr.top) / (vh * 0.85));
+        if (owlScribe) {
+          const tilt = Math.sin(rp * Math.PI * 3) * 2.2;
+          owlScribe.style.transform = `translate3d(0, ${((1 - rp) * 10).toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+        }
+        recordSec.querySelectorAll(".pennant-flag").forEach((flag, idx) => {
+          const fr = flag.getBoundingClientRect();
+          const fp = clamp01((vh - fr.top) / (vh * 0.45));
+          const scale = Math.max(0.18, fp);
+          flag.style.transform = `scaleX(${scale.toFixed(3)})`;
+        });
+      }
+    }
+
+    // 8. Transition III -> IV: Crease Unfold (3 panels down x 2 across) + wet ink roads
+    if (creaseSec) {
+      const cp = sectionProgress(creaseSec);
+      creasePanels.forEach((panel, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const delay = row * 0.14 + col * 0.08;
+        const lp = clamp01((cp - delay) / 0.52);
+        const foldX = (1 - lp) * (row === 0 ? -78 : row === 2 ? 78 : -32);
+        const foldY = (1 - lp) * (col === 0 ? -62 : 62);
+        panel.style.transform = `perspective(900px) rotateX(${foldX.toFixed(1)}deg) rotateY(${foldY.toFixed(1)}deg)`;
+        panel.style.opacity = String(1 - clamp01((cp - 0.62) / 0.32));
+      });
+      if (creaseRoads) {
+        const roadP = clamp01((cp - 0.18) / 0.72);
+        creaseRoads.style.strokeDashoffset = String(((1 - roadP) * 900).toFixed(1));
+        creaseRoads.style.opacity = String(roadP > 0.02 ? 0.92 : 0);
+      }
+      if (creaseUnder) {
+        const rev = clamp01((cp - 0.48) / 0.42);
+        creaseUnder.style.opacity = String(0.12 + rev * 0.88);
+        creaseUnder.style.transform = `scale(${(0.92 + rev * 0.08).toFixed(3)})`;
+      }
+    }
+
+    // 9. Chapter IV: Illustrated Map terrain parallax along the road
+    if (mapSec && mapBackdrop) {
+      const mr = mapSec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (mr.top < vh && mr.bottom > 0) {
+        const mp = clamp01((vh - mr.top) / (mr.height + vh));
+        const shiftY = (mp - 0.5) * -90;
+        mapBackdrop.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(1.08)`;
+      }
+    }
+
+    // 10. Transition IV -> V: Loom Weave (WebGL2 + CSS woven curtain fallback)
+    if (loomSec) {
+      const lr = loomSec.getBoundingClientRect();
+      const loomInView = lr.top <= 4 && lr.bottom >= window.innerHeight - 4;
+      const lp = sectionProgress(loomSec);
+      const loomGlUsed = gl && loomInView ? gl.renderLoomWeave(lp) : false;
+      if (gl && !loomInView && (lr.bottom < 0 || lr.top > window.innerHeight)) {
+        gl.renderLoomWeave(0);
+      }
+      if (loomUnder) {
+        const rev = clamp01((lp - 0.42) / 0.45);
+        loomUnder.style.opacity = String(0.15 + rev * 0.85);
+        loomUnder.style.transform = `translate3d(0, ${((1 - rev) * 18).toFixed(1)}px, 0)`;
+      }
+      if (loomCssCurtain) {
+        if (loomGlUsed) {
+          loomCssCurtain.style.opacity = "0";
+        } else {
+          const weave = clamp01(lp / 0.82);
+          const fade = 1 - clamp01((lp - 0.82) / 0.18);
+          loomCssCurtain.style.opacity = String(fade);
+          loomCssCurtain.style.clipPath = `inset(0 0 ${((1 - weave) * 100).toFixed(1)}% 0)`;
+          if (loomShuttle) {
+            const row = Math.floor(weave * 12);
+            const sx = row % 2 === 0 ? (weave * 12 - row) * 100 : (1 - (weave * 12 - row)) * 100;
+            loomShuttle.style.left = sx.toFixed(1) + "%";
+            loomShuttle.style.top = (weave * 100).toFixed(1) + "%";
+          }
+        }
+      }
+    }
+
+    // 11. Colophon: gold cord winds around & hot vermilion wax takes the RM seal
+    if (colophonSec) {
+      const cr = colophonSec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (cr.top < vh) {
+        const cp = clamp01((vh - cr.top) / (vh * 0.65));
+        if (colophonCord) {
+          colophonCord.style.transform = `scaleX(${cp.toFixed(3)})`;
+        }
+        if (colophonSeal) {
+          const stamped = cp > 0.45;
+          colophonSeal.classList.toggle("seal-stamped", stamped);
+        }
+      }
+    }
+
     const workMs = performance.now() - frameStart;
     if (workMs > 38) {
       slowFrames++;

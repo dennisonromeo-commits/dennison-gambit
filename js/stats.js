@@ -30,7 +30,7 @@ export function renderStats(data) {
       .join("");
   }
 
-  // 2. Chapter III: The Ledger (Romeo's All-Time Record)
+  // 2. Chapter III: The Ledger — Heraldic Pennants on a linear scale from 0% baseline
   const rows = [
     ["Caro-Kann ICBM", "1.e4 c6 … d3, dxe4, Ng5", s.icbm],
     ["The knight lands on f7", "White plays Nxf7 in the ICBM", s.nxf7],
@@ -42,10 +42,13 @@ export function renderStats(data) {
   if (recordsEl) {
     recordsEl.innerHTML = rows
       .map(
-        ([t, sub, r]) =>
-          '<div class="rec">' +
+        ([t, sub, r], idx) =>
+          '<div class="rec" data-rec="' + idx + '">' +
           '<div><h3>' + t + '</h3><p class="sub moves">' + sub + " · " + r.games + " games · " + r.chesscom + " Chess.com · " + r.lichess + " Lichess</p></div>" +
-          '<div class="barwrap"><div class="bar"><i style="width:' + r.win + '%"></i></div><div class="bar-label"><span>' + r.mates + ' wins by checkmate</span><span>Win rate</span></div></div>' +
+          '<div class="barwrap">' +
+            '<div class="pennant-track" aria-hidden="true"><div class="pennant-flag" style="width:' + r.win + '%"></div></div>' +
+            '<div class="bar-label"><span>' + r.mates + ' wins by checkmate</span><span>Win rate (0–100%)</span></div>' +
+          "</div>" +
           '<div class="rec-nums"><div class="pct">' + r.win.toFixed(1) + '%</div>' +
           '<div class="wdl">' + fmtRec(r) + "<small>Wins–losses–draws</small></div></div>" +
           "</div>"
@@ -80,12 +83,11 @@ export function renderStats(data) {
       " games. The ICBM family is every game as White against the Caro-Kann in which White plays d3 and Ng5 around ...dxe4. Checkmates are wins whose final move is mate. One accepted game reached Qh5+ by a different move order, where ...Ke7 was legal, and was won on time.";
   }
 
-  // 3. Chapter IV: The Map (Global Lichess Funnel + Field vs. Romeo's Record)
+  // 3. Chapter IV: The Map — Independent Crossroads Signposts + Climax Fork + Joust
   const nxf7 = g.funnel.find((r) => r.move === "6.Nxf7");
   const bg6 = g.funnel.find((r) => r.move === "7.Bg6+");
   const qh5 = g.funnel.find((r) => r.move === "7.Qh5+");
 
-  // Runtime-populated 88.6% and 9.9% in the Global intro (never hard-coded in HTML!)
   document.querySelectorAll('[data-stat="global-bg6"]').forEach((el) => {
     if (bg6) el.textContent = pct(bg6.games, bg6.of);
   });
@@ -96,15 +98,17 @@ export function renderStats(data) {
   const funnelEl = $("funnel");
   if (funnelEl) {
     funnelEl.innerHTML = g.funnel
-      .map((row) => {
-        const share = pct(row.games, row.of);
+      .map((row, idx) => {
+        const shareNum = (100 * row.games) / row.of;
+        const share = shareNum.toFixed(1) + "%";
         const win = pct(row.white, row.games);
         return (
-          '<div class="frow' + (row.highlight ? " hi" : "") + '">' +
+          '<div class="frow signpost-card' + (row.highlight ? " hi" : "") + '">' +
+          '<div class="sign-post" aria-hidden="true"><span>' + (idx + 1) + '</span></div>' +
           '<div class="pos">After ' + row.after + "</div>" +
           '<div><div class="mv moves">' + row.move + '</div><span class="who">' + row.note + "</span></div>" +
-          '<div class="barwrap"><div class="bar"><i style="width:' + (100 * row.games) / row.of + '%"></i></div>' +
-          '<div class="bar-label"><span>' + win + " White wins</span><span>Frequency</span></div></div>" +
+          '<div class="barwrap"><div class="bar road-bar"><i style="width:' + shareNum + '%"></i></div>' +
+          '<div class="bar-label"><span>' + win + " White wins</span><span>Share of " + row.of + "</span></div></div>" +
           '<div class="frow-nums"><div class="share">' + share + "</div>" +
           '<div class="games">' + row.games + "<small>of " + row.of + " games</small></div></div>" +
           "</div>"
@@ -113,6 +117,31 @@ export function renderStats(data) {
       .join("");
   }
 
+  // Climax Fork: 7.Bg6+ (88.6%) wide crowd road vs 7.Qh5+ (9.9%) single gold rider in true proportion
+  const forkEl = $("climax-fork");
+  if (forkEl && bg6 && qh5) {
+    const bg6Pct = (100 * bg6.games) / bg6.of;
+    const qh5Pct = (100 * qh5.games) / qh5.of;
+    forkEl.innerHTML =
+      '<h4>The Crossroads After <span class="moves">6...Kxf7</span></h4>' +
+      '<p class="fork-sub">Road widths drawn in true proportion out of ' + bg6.of + ' Lichess games.</p>' +
+      '<div class="fork-roads">' +
+        '<div class="fork-lane">' +
+          '<div class="fork-head"><span class="moves">7.Bg6+</span><strong>' + bg6Pct.toFixed(1) + '%</strong><small>' + bg6.games + ' games · the crowd</small></div>' +
+          '<div class="road-track"><div class="road-band road-crowd" style="width:' + bg6Pct.toFixed(2) + '%">' +
+            '<span class="crowd-dots" aria-hidden="true">&#9816; &#9816; &#9816; &#9816; &#9816; &#9816; &#9816; &#9816;</span>' +
+          '</div></div>' +
+        '</div>' +
+        '<div class="fork-lane fork-gold">' +
+          '<div class="fork-head"><span class="moves">7.Qh5+</span><strong>' + qh5Pct.toFixed(1) + '%</strong><small>' + qh5.games + ' games · one gold rider</small></div>' +
+          '<div class="road-track"><div class="road-band road-rider" style="width:' + qh5Pct.toFixed(2) + '%">' +
+            '<span class="rider-dot" aria-hidden="true">&#9816;</span>' +
+          '</div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // Joust: Global Field vs. Romeo's Record — two lances from a shared 0% baseline
   const compareEl = $("compare");
   if (compareEl) {
     compareEl.innerHTML = reps
@@ -122,11 +151,11 @@ export function renderStats(data) {
         const gw = (100 * glob.white) / glob.games;
         const yw = mine.win;
         return (
-          '<div class="cmp"><div class="mv moves">7...' + mv + "</div>" +
+          '<div class="cmp joust-card"><div class="mv moves">7...' + mv + "</div>" +
           '<p class="freq">' + pct(glob.games, glob.of) + " of replies · " + glob.games + " games · " + mate + "</p>" +
-          '<div class="pair">' +
-          '<div><div class="lab"><span>Global Lichess</span><b>' + gw.toFixed(1) + '%</b></div><div class="bar"><i style="width:' + gw + '%"></i></div></div>' +
-          '<div><div class="lab"><span>Romeo’s record</span><b>' + yw.toFixed(1) + '%</b></div><div class="bar romeo"><i style="width:' + yw + '%"></i></div></div>' +
+          '<div class="pair joust-lances">' +
+            '<div class="lance-row"><div class="lab"><span>Global Lichess</span><b>' + gw.toFixed(1) + '%</b></div><div class="lance-track"><div class="lance-shaft lance-field" style="width:' + gw.toFixed(2) + '%"></div></div></div>' +
+            '<div class="lance-row"><div class="lab"><span>Romeo’s record</span><b>' + yw.toFixed(1) + '%</b></div><div class="lance-track"><div class="lance-shaft lance-romeo" style="width:' + yw.toFixed(2) + '%"></div></div></div>' +
           "</div>" +
           '<div class="rec-line">' + fmtRec(mine) + " · " + mine.games + " games</div></div>"
         );

@@ -2447,3 +2447,557 @@ body.gl-curl-on .curl-css-sheet {
   .ink-css-blob { display: none; }
   .door-leaf { transition: none; }
 }
+
+/* ==========================================================================
+   PHASE 4: LEDGER PENNANTS, CREASE UNFOLD, MAP + JOUST, LOOM WEAVE, TAPESTRIES, COLOPHON
+   ========================================================================== */
+
+/* Chapter III: Scriptorium Owl Desk + Heraldic Pennants */
+.scriptorium-plate {
+  margin: 0 0 18px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  background: var(--vellum);
+  box-shadow: 0 8px 22px rgba(90, 20, 32, 0.16);
+}
+
+.scriptorium-plate img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform-origin: 25% 65%;
+  will-change: transform;
+}
+
+.pennant-track {
+  position: relative;
+  height: 18px;
+  background: rgba(90, 20, 32, 0.12);
+  border-left: 3px solid var(--gold-lo);
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+}
+
+.pennant-flag {
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #1B2F7A 0%, #2C48A3 62%, #D9A62E 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+
+.rec[data-rec="3"] .pennant-flag {
+  background: linear-gradient(90deg, #B8321F 0%, #E2401F 60%, #F0B02E 100%);
+}
+
+/* Transition III -> IV: Crease Unfold (3 panels down x 2 across) */
+.crease-stage {
+  position: relative;
+  height: 135svh;
+  background: linear-gradient(180deg, var(--vellum) 0%, #2C8C7C 100%);
+  overflow-x: clip;
+}
+
+.crease-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crease-under {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 20px 28px;
+  border-radius: 10px;
+  background: rgba(16, 62, 56, 0.92);
+  border: 2px solid var(--gold);
+  color: var(--vellum);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.crease-under .display-title {
+  display: block;
+  font-size: clamp(32px, 9vw, 52px);
+  color: var(--gold-hi);
+}
+
+.crease-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+}
+
+.crease-panel {
+  background: linear-gradient(135deg, #F4E3B8 0%, #E7CE93 100%);
+  border: 1px solid rgba(142, 100, 20, 0.35);
+  box-shadow: inset 0 0 18px rgba(90, 50, 12, 0.14);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.crease-roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  fill: none;
+  stroke: #D9A62E;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  filter: drop-shadow(0 0 4px rgba(20, 14, 10, 0.5));
+}
+
+/* Chapter IV: The Map — Terrain Backdrop, Independent Signposts, Climax Fork, Joust Lances */
+.chapter-map {
+  overflow: hidden;
+}
+
+.map-backdrop {
+  position: absolute;
+  inset: -40px 0;
+  z-index: 0;
+  opacity: 0.28;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.map-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.signpost-card {
+  position: relative;
+  border-left: 5px solid var(--gold) !important;
+}
+
+.sign-post {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink-dark);
+  font-weight: 800;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.climax-fork {
+  margin: 22px 0 28px;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(14, 52, 46, 0.92);
+  border: 2px solid var(--gold);
+  color: var(--vellum);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.climax-fork h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--gold-hi);
+}
+
+.fork-sub {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: rgba(244, 227, 184, 0.88);
+}
+
+.fork-roads {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fork-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.fork-head strong {
+  color: var(--gold-hi);
+  font-size: 17px;
+}
+
+.fork-head small {
+  color: rgba(244, 227, 184, 0.82);
+  font-size: 13px;
+}
+
+.road-track {
+  width: 100%;
+  height: 28px;
+  background: rgba(0, 0, 0, 0.32);
+  border-radius: 6px;
+  border-left: 3px solid var(--gold-hi);
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.road-band {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 0 5px 5px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.road-crowd {
+  background: linear-gradient(90deg, #6E5942, #9D805E);
+  color: #1F150C;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+}
+
+.road-rider {
+  background: linear-gradient(90deg, #E2401F, #F0B02E);
+  color: #1F100A;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(248, 223, 138, 0.7);
+}
+
+/* Joust: Two lances from a shared 0% baseline */
+.joust-lances {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lance-track {
+  position: relative;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.16);
+  border-left: 3px solid var(--ink-dark);
+  border-radius: 0 6px 6px 0;
+  overflow: hidden;
+}
+
+.lance-shaft {
+  height: 100%;
+  clip-path: polygon(0 20%, calc(100% - 10px) 20%, 100% 50%, calc(100% - 10px) 80%, 0 80%);
+}
+
+.lance-field {
+  background: linear-gradient(90deg, #1B2F7A, #3A5CC0);
+}
+
+.lance-romeo {
+  background: linear-gradient(90deg, #B8321F, #E2401F 55%, #F0B02E);
+}
+
+/* Transition IV -> V: Loom Weave */
+.loom-stage {
+  position: relative;
+  height: 135svh;
+  background: linear-gradient(180deg, #2C8C7C 0%, #6E1F4A 100%);
+  overflow-x: clip;
+}
+
+.loom-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loom-under {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 20px 28px;
+  border-radius: 10px;
+  background: rgba(74, 20, 52, 0.94);
+  border: 2px solid var(--gold);
+  color: var(--vellum);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.loom-under .display-title {
+  display: block;
+  font-size: clamp(32px, 9vw, 52px);
+  color: var(--gold-hi);
+}
+
+.loom-css-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(217, 166, 46, 0.22) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(0deg, #6E1F4A 0 10px, #521536 10px 20px);
+  clip-path: inset(0 0 100% 0);
+}
+
+.loom-shuttle {
+  position: absolute;
+  width: 34px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi), var(--gold-lo));
+  box-shadow: 0 0 14px rgba(248, 223, 138, 0.9);
+  transform: translate(-50%, -50%);
+}
+
+/* Chapter V: Hanging Tapestries + Scroll-Snap + Cloth Ripple + Long Walk Footprints + Full-Screen Replay Modal */
+.tapestry-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tap-arrow {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: rgba(40, 10, 28, 0.8);
+  color: var(--gold-hi);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.tap-counter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-hi);
+}
+
+.cards {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 4px 16px;
+}
+
+.tapestry-card {
+  position: relative;
+  flex: 0 0 min(82vw, 310px);
+  scroll-snap-align: center;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--vellum);
+  text-align: left;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  transform: skewY(var(--cloth-skew, 0deg));
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tapestry-card.on {
+  box-shadow: 0 0 0 2.5px var(--gold-hi), 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+
+.tapestry-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tapestry-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tapestry-body {
+  position: relative;
+  z-index: 1;
+  margin: 26px 24px 34px;
+  padding: 12px;
+  border-radius: 4px;
+  background: rgba(46, 12, 34, 0.88);
+  border: 1px solid rgba(217, 166, 46, 0.55);
+}
+
+.mini-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 10px;
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mini-wrap .mini {
+  width: 100%;
+  height: 100%;
+}
+
+.mini-walk-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.king-walk-thread {
+  fill: none;
+  stroke: #F8DF8A;
+  stroke-width: 10;
+  stroke-dasharray: 18 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.85));
+}
+
+.king-step ellipse {
+  fill: #E2401F;
+  stroke: #FFF3B8;
+  stroke-width: 3;
+}
+
+.king-step.step-end ellipse {
+  fill: #F8DF8A;
+  stroke: #9E1E12;
+}
+
+/* Full-screen Replay Modal */
+.replay-stage {
+  margin-top: 20px;
+}
+
+.replay-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.rp-close-btn {
+  display: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--gold-hi);
+  background: var(--oxblood);
+  color: var(--vellum);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.replay-stage.modal-open {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+  background: rgba(38, 10, 28, 0.97);
+  overflow-y: auto;
+  display: block;
+}
+
+.replay-stage.modal-open .rp-close-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+.replay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+  .tapestry-card {
+    flex: none;
+  }
+  .tapestry-nav {
+    display: none;
+  }
+  .replay-grid {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1180px) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Colophon: Gold Cord & Hot Vermilion Wax RM Seal */
+.colophon-inner {
+  position: relative;
+}
+
+.colophon-cord {
+  width: min(260px, 72vw);
+  height: 5px;
+  margin: 0 auto 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi), var(--gold), var(--gold-hi), var(--gold-lo));
+  box-shadow: 0 2px 10px rgba(217, 166, 46, 0.55);
+  transform-origin: center;
+  transform: scaleX(0.25);
+  transition: transform 0.5s ease-out;
+}
+
+.wax-seal {
+  transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 0.45s ease;
+}
+
+.wax-seal.seal-stamped {
+  transform: scale(1.06) rotate(-6deg);
+  box-shadow: 0 8px 24px rgba(226, 64, 31, 0.5), inset 0 2px 8px rgba(255, 230, 180, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crease-stage, .loom-stage { height: auto; }
+  .crease-pin, .loom-pin { position: relative; height: auto; padding: 28px 16px; }
+  .crease-grid, .crease-roads, .loom-css-curtain { display: none; }
+  .pennant-flag { transform: none !important; }
+  .colophon-cord { transform: none !important; }
+}

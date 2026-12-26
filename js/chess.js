@@ -706,6 +706,58 @@ export function initChess(DATA, hooks = {}) {
     }
   }
 
+  function drawKingWalkSvg(svgEl, san, maxPly) {
+    if (!svgEl) return;
+    svgEl.innerHTML = "";
+    const squares = kingWalkSquares(san.slice(0, maxPly));
+    if (squares.length < 2) return;
+    const pts = squares.map((sq) => sqToCoords(sq));
+    const poly = document.createElementNS(SVG_NS, "polyline");
+    poly.setAttribute("points", pts.map((p) => p.x + "," + p.y).join(" "));
+    poly.setAttribute("class", "king-walk-thread");
+    svgEl.appendChild(poly);
+    pts.forEach((p, idx) => {
+      // Two tiny medieval boot-print ovals per visited square
+      const g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("class", idx === pts.length - 1 ? "king-step step-end" : "king-step");
+      const s1 = document.createElementNS(SVG_NS, "ellipse");
+      s1.setAttribute("cx", String(p.x - 10));
+      s1.setAttribute("cy", String(p.y + 6));
+      s1.setAttribute("rx", "7");
+      s1.setAttribute("ry", "10");
+      const s2 = document.createElementNS(SVG_NS, "ellipse");
+      s2.setAttribute("cx", String(p.x + 10));
+      s2.setAttribute("cy", String(p.y - 6));
+      s2.setAttribute("rx", "7");
+      s2.setAttribute("ry", "10");
+      g.appendChild(s1);
+      g.appendChild(s2);
+      svgEl.appendChild(g);
+    });
+  }
+
+  let replayModalOpen = false;
+  let replayHistoryPushed = false;
+
+  function closeReplay(fromPopstate = false) {
+    rpStop();
+    const stage = $("replay-stage");
+    if (!stage || !replayModalOpen) return;
+    withViewTransition(() => {
+      replayModalOpen = false;
+      stage.classList.remove("modal-open");
+      stage.setAttribute("aria-modal", "false");
+      document.body.classList.remove("replay-modal-active");
+      activeBoard = "main";
+    });
+    if (!fromPopstate && replayHistoryPushed) {
+      replayHistoryPushed = false;
+      try { history.back(); } catch (_) {}
+    } else {
+      replayHistoryPushed = false;
+    }
+  }
+
   function rpDraw() {
     const ps = rp.pos[rp.p];
     rp.cg.set({
@@ -715,6 +767,12 @@ export function initChess(DATA, hooks = {}) {
       turnColor: turnFromFen(ps.fen),
       viewOnly: true,
     });
+    const rpFx = $("replay-fx");
+    if (rp.game && /Long Walk/i.test(rp.game.title)) {
+      drawKingWalkSvg(rpFx, rp.game.san, rp.p);
+    } else if (rpFx) {
+      rpFx.innerHTML = "";
+    }
     renderMoves($("rp-movelist"), rp.game.san, rp.p, (p) => {
       activeBoard = "replay";
       rpStop();
@@ -730,37 +788,70 @@ export function initChess(DATA, hooks = {}) {
     rpDraw();
   }
 
-  function loadGame(i, scroll) {
-    rpStop();
-    const g = DATA.signatures[i];
-    rp.game = g;
-    rp.pos = positions(g.san);
-    rp.p = rp.pos.length - 1;
-    $("replay-stage").hidden = false;
-    $("rp-branch").textContent = g.branch;
-    $("rp-title").textContent = g.title;
-    $("rp-meta").textContent = g.date + " · " + g.platform + " · " + g.tc + " · White vs Opponent (" + g.opp + ")";
-    $("rp-comment").textContent = g.note;
-    document.querySelectorAll(".card").forEach((c, k) => c.classList.toggle("on", k === i));
-    rpDraw();
-    if (scroll) {
-      activeBoard = "replay";
-      $("replay-stage").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  function loadGame(i, openModal) {
+    const apply = () => {
+      rpStop();
+      const g = DATA.signatures[i];
+      rp.game = g;
+      rp.pos = positions(g.san);
+      rp.p = rp.pos.length - 1;
+      const stage = $("replay-stage");
+      stage.hidden = false;
+      $("rp-branch").textContent = g.branch;
+      $("rp-title").textContent = g.title;
+      $("rp-meta").textContent = g.date + " · " + g.platform + " · " + g.tc + " · White vs Opponent (" + g.opp + ")";
+      $("rp-comment").textContent = g.note;
+      document.querySelectorAll(".card").forEach((c, k) => c.classList.toggle("on", k === i));
+      rpDraw();
+      if (openModal) {
+        activeBoard = "replay";
+        replayModalOpen = true;
+        stage.classList.add("modal-open");
+        stage.setAttribute("aria-modal", "true");
+        document.body.classList.add("replay-modal-active");
+        try {
+          if (!replayHistoryPushed) {
+            history.pushState({ replayGame: i }, "", "#victories");
+            replayHistoryPushed = true;
+          }
+        } catch (_) {}
+      }
+    };
+    if (openModal) withViewTransition(apply);
+    else apply();
   }
+
+  window.addEventListener("popstate", () => {
+    if (replayModalOpen) closeReplay(true);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && replayModalOpen) closeReplay(false);
+  });
+
+  const rpCloseBtn = $("rp-close");
+  if (rpCloseBtn) rpCloseBtn.addEventListener("click", () => closeReplay(false));
 
   function fillCards() {
     const box = $("cards");
     box.innerHTML = "";
     DATA.signatures.forEach((g, i) => {
       const b = document.createElement("button");
-      b.className = "card";
+      b.className = "card tapestry-card";
       b.type = "button";
+      b.dataset.idx = String(i);
+      const isLongWalk = /Long Walk/i.test(g.title);
       b.innerHTML =
-        '<div class="mini"></div><p class="branch moves">' + g.branch + "</p>" +
-        "<h3>" + g.title + "</h3>" +
-        '<p class="meta">' + g.date + "<br>" + g.platform + " · " + g.tc + "<br>vs Opponent (" + g.opp + ")</p>" +
-        '<p class="fin moves">' + g.mate + "</p>";
+        '<div class="tapestry-art" aria-hidden="true"><img src="img/art/tapestry-border.webp" alt="" width="720" height="960" loading="lazy" decoding="async"></div>' +
+        '<div class="tapestry-body">' +
+          '<div class="mini-wrap"><div class="mini"></div>' +
+          (isLongWalk ? '<svg class="mini-walk-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>' : '') +
+          '</div>' +
+          '<p class="branch moves">' + g.branch + "</p>" +
+          "<h3>" + g.title + "</h3>" +
+          '<p class="meta">' + g.date + "<br>" + g.platform + " · " + g.tc + "<br>vs Opponent (" + g.opp + ")</p>" +
+          '<p class="fin moves">' + g.mate + "</p>" +
+        '</div>';
       b.addEventListener("click", () => {
         activeBoard = "replay";
         loadGame(i, true);
@@ -779,7 +870,58 @@ export function initChess(DATA, hooks = {}) {
         animation: { enabled: false },
         drawable: { enabled: false, visible: false },
       });
+      if (isLongWalk) {
+        drawKingWalkSvg(b.querySelector(".mini-walk-svg"), g.san, g.san.length);
+      }
     });
+
+    // Wire Prev / Next tapestry buttons + cloth ripple on swipe
+    const tapPrev = $("tap-prev");
+    const tapNext = $("tap-next");
+    const tapCounter = $("tap-counter");
+    let currentCard = 0;
+    let rippleTimer = null;
+
+    function updateCounter() {
+      const cards = box.querySelectorAll(".card");
+      if (!cards.length) return;
+      const boxRect = box.getBoundingClientRect();
+      const mid = boxRect.left + boxRect.width / 2;
+      let best = 0, bestDist = Infinity;
+      cards.forEach((c, idx) => {
+        const r = c.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < bestDist) { bestDist = d; best = idx; }
+      });
+      currentCard = best;
+      if (tapCounter) tapCounter.textContent = (best + 1) + " / " + cards.length;
+    }
+
+    function scrollToCard(idx) {
+      const cards = box.querySelectorAll(".card");
+      if (!cards.length) return;
+      const target = Math.max(0, Math.min(cards.length - 1, idx));
+      cards[target].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    if (tapPrev) tapPrev.addEventListener("click", () => scrollToCard(currentCard - 1));
+    if (tapNext) tapNext.addEventListener("click", () => scrollToCard(currentCard + 1));
+
+    let lastScrollLeft = 0;
+    box.addEventListener("scroll", () => {
+      updateCounter();
+      const dx = box.scrollLeft - lastScrollLeft;
+      lastScrollLeft = box.scrollLeft;
+      const skew = Math.max(-4, Math.min(4, dx * 0.14));
+      box.style.setProperty("--cloth-skew", skew.toFixed(2) + "deg");
+      box.classList.add("rippling");
+      clearTimeout(rippleTimer);
+      rippleTimer = setTimeout(() => {
+        box.style.setProperty("--cloth-skew", "0deg");
+        box.classList.remove("rippling");
+      }, 140);
+    }, { passive: true });
+    updateCounter();
   }
 
   // Wire controls + activeBoard tracking
