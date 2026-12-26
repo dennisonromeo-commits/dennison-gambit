@@ -14,7 +14,7 @@ function sectionProgress(el) {
   return clamp01(-r.top / span);
 }
 
-export function initScenes({ chess, nav, gl }) {
+export function initScenes({ chess, nav, gl, audio }) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coverSec = $("cover");
   const giftSec = $("gift");
@@ -83,6 +83,18 @@ export function initScenes({ chess, nav, gl }) {
 
   // Measure actual render work time during cover; drop WebGL only on genuinely slow devices
   let slowFrames = 0;
+
+  // Margin creatures react to tap/click with a sly hop + optional sound cue
+  const creatures = Array.from(document.querySelectorAll(".margin-creature"));
+  creatures.forEach((el) => {
+    el.addEventListener("click", () => {
+      el.classList.remove("creature-hop");
+      void el.offsetWidth;
+      el.classList.add("creature-hop");
+      if (audio && audio.playPageRustle) audio.playPageRustle();
+    });
+  });
+
   let rafPending = false;
 
   function update() {
@@ -380,6 +392,19 @@ export function initScenes({ chess, nav, gl }) {
         }
       }
     }
+
+
+    // 12. Margin creatures subtle scroll bob
+    creatures.forEach((el, idx) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) {
+        const p = clamp01((window.innerHeight - r.top) / (window.innerHeight + r.height));
+        const bob = Math.sin(p * Math.PI * 2 + idx) * 6;
+        const rot = Math.cos(p * Math.PI * 2 + idx) * 4;
+        el.style.setProperty("--c-bob", bob.toFixed(1) + "px");
+        el.style.setProperty("--c-rot", rot.toFixed(1) + "deg");
+      }
+    });
 
     const workMs = performance.now() - frameStart;
     if (workMs > 38) {

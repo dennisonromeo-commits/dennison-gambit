@@ -3001,3 +3001,83 @@ body.gl-curl-on .curl-css-sheet {
   .pennant-flag { transform: none !important; }
   .colophon-cord { transform: none !important; }
 }
+
+/* ==========================================================================
+   PHASE 5: MARGIN CREATURES & DESKTOP COMPOSITIONS (768px / 1440px)
+   ========================================================================== */
+
+.chapter-inner {
+  position: relative;
+}
+
+.margin-creature {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  width: clamp(64px, 16vw, 112px);
+  height: auto;
+  z-index: 5;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+  transform: translate3d(0, var(--c-bob, 0px), 0) rotate(var(--c-rot, 0deg));
+  transition: transform 0.25s ease;
+}
+
+.margin-creature.creature-hop {
+  animation: creatureHop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes creatureHop {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  40% { transform: translate3d(0, -18px, 0) rotate(-10deg) scale(1.12); }
+  75% { transform: translate3d(0, -4px, 0) rotate(6deg) scale(1.04); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+/* Desktop compositions (768px & 1440px) */
+@media (min-width: 768px) {
+  .stage {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    gap: 24px;
+  }
+  #main-frame {
+    width: 100%;
+    max-width: 440px;
+  }
+  .scriptorium-plate {
+    max-width: 760px;
+    margin: 0 auto 24px;
+  }
+  .joust-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .margin-creature {
+    width: 118px;
+    top: 16px;
+    right: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .chapter-inner {
+    max-width: 1180px;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: 32px;
+  }
+  #main-frame {
+    max-width: 480px;
+  }
+  .margin-creature {
+    width: 136px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .margin-creature { transform: none !important; animation: none !important; }
+}
