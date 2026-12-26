@@ -140,6 +140,36 @@ footer{padding:48px clamp(20px,5vw,72px) 56px;border-top:1px solid var(--brass-d
 footer .mono{color:var(--brass);font-size:14px}
 footer p{margin:0 0 10px}
 
+
+.aka{margin:18px 0 0;font-family:var(--serif);font-size:clamp(26px,3vw,40px);line-height:1.1;color:var(--brass)}
+.aka span{font-style:italic}
+.brand-aka{color:var(--brass);font-style:italic;font-size:18px;white-space:nowrap}
+.brand-aka::before{content:"";display:inline-block;width:1px;height:16px;background:var(--brass-dim);margin:0 12px 0 2px;vertical-align:-2px}
+.funnel-block h3,.field h3{font-size:32px;margin:0 0 8px}
+.subline{margin:0 0 22px;color:var(--mute);font-size:15px}
+.funnel{border-top:1px solid var(--brass)}
+.frow{display:grid;grid-template-columns:150px minmax(0,1.1fr) minmax(140px,1.3fr) 92px 150px;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--brass-dim)}
+.frow .pos{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.frow .mv{font-family:var(--mono);font-size:22px}
+.frow .who{display:block;margin-top:4px;font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.frow .share{font-family:var(--serif);font-size:40px;line-height:1;text-align:right}
+.frow .games{text-align:right;font-family:var(--mono);font-size:16px}
+.frow .games small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.frow.hi{background:linear-gradient(90deg, rgba(166,28,28,.16), transparent 72%)}
+.frow.hi .mv{color:var(--crimson-hi)}
+.frow.hi .share{color:var(--ink)}
+.field{margin-top:72px}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--brass);border-bottom:1px solid var(--brass-dim)}
+.cmp{padding:26px 22px 28px;border-left:1px solid var(--brass-dim)}
+.cmp:first-child{border-left:0}
+.cmp .mv{font-family:var(--mono);font-size:22px;color:var(--brass)}
+.cmp .freq{margin:8px 0 18px;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.pair{display:grid;gap:14px}
+.pair .lab{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.pair .lab b{font-weight:400;color:var(--ink);font-family:var(--serif);font-size:22px;letter-spacing:0;text-transform:none}
+.bar.you i{background:var(--crimson-hi)}
+.cmp .rec{display:block;margin-top:16px;font-family:var(--mono);font-size:15px;color:var(--mute)}
+
 @media (max-width:980px){
   .hero{grid-template-columns:1fr}
   .hero-board{justify-self:center}
@@ -155,7 +185,20 @@ footer p{margin:0 0 10px}
   .reply:nth-child(n+3){border-top:1px solid var(--brass-dim)}
   .cards{grid-template-columns:repeat(2,1fr)}
 }
+@media (max-width:980px){
+  .frow{grid-template-columns:minmax(0,1fr) 88px;gap:8px 16px}
+  .frow .pos{grid-column:1/-1}
+  .frow .barwrap{grid-column:1/-1}
+  .frow .games{grid-column:1/-1;text-align:left}
+  .compare{grid-template-columns:1fr}
+  .cmp{border-left:0;border-top:1px solid var(--brass-dim)}
+  .cmp:first-child{border-top:0}
+}
 @media (max-width:560px){
+  .brand{gap:10px}
+  .brand-aka{font-size:16px}
+  .frow .share{text-align:left;font-size:44px}
+
   .reply{padding:22px 14px}
   .reply .big{font-size:40px}
   body{font-size:16px}

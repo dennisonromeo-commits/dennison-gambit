@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Dennison Gambit · Caro-Kann ICBM Variation</title>
-<meta name="description" content="The Dennison Gambit: 6.Nxf7!! in the Caro-Kann ICBM Variation. If Black takes with the king, every legal reply to 7.Qh5+ is forced checkmate.">
+<title>The Dennison Gambit · Romeo’s Mate · Caro-Kann ICBM Variation</title>
+<meta name="description" content="The Dennison Gambit, also called Romeo’s Mate: 6.Nxf7!! in the Caro-Kann ICBM Variation. If Black takes with the king, every legal reply to 7.Qh5+ is forced checkmate.">
 <meta name="theme-color" content="#0B0B0D">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
@@ -14,10 +14,11 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#top"><span class="brand-mark">DG</span><span>The Dennison Gambit</span></a>
+  <a class="brand" href="#top"><span class="brand-mark">DG</span><span>The Dennison Gambit</span><span class="brand-aka">Romeo’s Mate</span></a>
   <nav aria-label="Sections">
     <a href="#board">The Board</a>
     <a href="#record">Record</a>
+    <a href="#global">Global</a>
     <a href="#victories">Victories</a>
   </nav>
 </header>
@@ -27,6 +28,7 @@
   <div class="hero-copy">
     <p class="kicker">Caro-Kann · ICBM Variation · 6.Nxf7!!</p>
     <h1>The Dennison<br>Gambit</h1>
+    <p class="aka">Also called <span>Romeo’s Mate</span></p>
     <p class="line mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 <span class="sac">6.Nxf7!!</span></p>
     <p class="deck">One game in the master Explorer. 100% win rate. If they take with the king, every legal move is forced checkmate.</p>
   </div>
@@ -39,9 +41,9 @@
 
 <section id="board" class="section">
   <div class="sec-head">
-    <p class="kicker">Interactive Board</p>
+    <p class="kicker">Interactive Board · Romeo’s Mate</p>
     <h2>Try to Survive <span class="mono">7.Qh5+</span></h2>
-    <p class="lede">After <span class="mono">6...Kxf7 7.Qh5+</span>, Black has three legal moves. Each one is forced mate.</p>
+    <p class="lede">Romeo’s Mate is the forced checkmate after <span class="mono">6.Nxf7 Kxf7 7.Qh5+</span>. Black has three legal moves, and each one is forced mate.</p>
   </div>
 
   <div class="modes" role="tablist" aria-label="Board mode">
@@ -94,6 +96,28 @@
   <p class="fine" id="record-note"></p>
 </section>
 
+
+<section id="global" class="section">
+  <div class="sec-head">
+    <p class="kicker">Global Lichess Database</p>
+    <h2>The Funnel &amp; Field vs. Your Record</h2>
+    <p class="lede">How often the Lichess field reaches each step, and how rarely White follows <span class="mono">6...Kxf7</span> with <span class="mono">7.Qh5+</span>, Romeo’s Mate.</p>
+  </div>
+
+  <div class="funnel-block">
+    <h3>How often players fall into it</h3>
+    <p class="subline">Share of games that continued with that move, from the position named in the first column.</p>
+    <div class="funnel" id="funnel"></div>
+  </div>
+
+  <div class="field">
+    <h3>Global Lichess field vs. your record after <span class="mono">7.Qh5+</span></h3>
+    <p class="subline">White’s win rate against each legal reply. Every one of them is forced mate.</p>
+    <div class="compare" id="compare"></div>
+  </div>
+  <p class="fine" id="global-note"></p>
+</section>
+
 <section id="victories" class="section">
   <div class="sec-head">
     <p class="kicker">Signature Victories</p>
@@ -125,7 +149,7 @@
 
 <footer>
   <p class="mono">1.e4 c6 2.Nf3 d5 3.d3 dxe4 4.Ng5 exd3 5.Bxd3 h6 6.Nxf7!! Kxf7 7.Qh5+</p>
-  <p>The Dennison Gambit. Opponents are listed only by rating. Board by chessground, rules by chess.js, pieces by Chessnut.</p>
+  <p>The Dennison Gambit, also called Romeo’s Mate. Opponents are listed only by rating. Board by chessground, rules by chess.js, pieces by Chessnut.</p>
 </footer>
 </body>
 </html>

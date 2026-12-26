@@ -349,6 +349,45 @@ function fillStats() {
   $("record-note").textContent = "Counted from " + s.corpusGames.toLocaleString("en-US").replace(/,/g, "") + " games. The ICBM family is every game as White against the Caro-Kann in which White plays d3 and Ng5 around ...dxe4. Checkmates are wins whose final move is mate. One accepted game reached Qh5+ by a different move order, where ...Ke7 was legal, and was won on time.";
 }
 
+
+function pct(n, d) { return (100 * n / d).toFixed(1) + "%"; }
+
+function fillGlobal() {
+  const g = DATA.global;
+  const s = DATA.stats;
+  $("funnel").innerHTML = g.funnel.map((row) => {
+    const share = pct(row.games, row.of);
+    const win = pct(row.white, row.games);
+    return '<div class="frow' + (row.highlight ? " hi" : "") + '">' +
+      '<div class="pos">After ' + row.after + '</div>' +
+      '<div><div class="mv">' + row.move + '</div><span class="who">' + row.note + "</span></div>" +
+      '<div class="barwrap"><div class="bar"><i style="width:' + (100 * row.games / row.of) + '%"></i></div><div class="bar-label"><span>' + win + " White wins</span><span>Frequency</span></div></div>" +
+      '<div class="share">' + share + "</div>" +
+      '<div class="games">' + row.games + "<small>of " + row.of + " games</small></div>" +
+      "</div>";
+  }).join("");
+
+  const order = [["Ke6", "Mate in 4"], ["Kf6", "Mate in 5"], ["g6", "Mate in 1"]];
+  $("compare").innerHTML = order.map(([mv, mate]) => {
+    const glob = g.replies[mv];
+    const mine = s.replies[mv];
+    const gw = 100 * glob.white / glob.games;
+    const yw = mine.win;
+    return '<div class="cmp"><div class="mv">7...' + mv + '</div>' +
+      '<p class="freq">' + pct(glob.games, glob.of) + " of replies · " + glob.games + " games · " + mate + "</p>" +
+      '<div class="pair">' +
+        '<div><div class="lab"><span>Global Lichess</span><b>' + gw.toFixed(1) + '%</b></div><div class="bar"><i style="width:' + gw + '%"></i></div></div>' +
+        '<div><div class="lab"><span>Your record</span><b>' + yw.toFixed(1) + '%</b></div><div class="bar you"><i style="width:' + yw + '%"></i></div></div>' +
+      "</div>" +
+      '<div class="rec">' + fmtRec(mine) + " · " + mine.games + " games</div></div>";
+  }).join("");
+
+  const nxf7 = g.funnel.find((r) => r.move === "6.Nxf7");
+  const bg6 = g.funnel.find((r) => r.move === "7.Bg6+");
+  const qh5 = g.funnel.find((r) => r.move === "7.Qh5+");
+  $("global-note").textContent = "Lichess opening explorer, all rated games, every speed and rating, retrieved December 26, 2026. After 5...h6, White plays 6.Nxf7 in " + pct(nxf7.games, nxf7.of) + " of games. After 6...Kxf7, " + pct(bg6.games, bg6.of) + " of White players check with 7.Bg6+, and only " + pct(qh5.games, qh5.of) + " play 7.Qh5+, Romeo’s Mate. Your record is your own Chess.com and Lichess games.";
+}
+
 function fillCards() {
   const box = $("cards");
   DATA.signatures.forEach((g, i) => {
@@ -397,6 +436,7 @@ async function boot() {
   });
   heroBoard();
   fillStats();
+  fillGlobal();
   fillCards();
   loadLine("g6");
 
