@@ -608,7 +608,7 @@
         "white": 80196,
         "draws": 851,
         "black": 7169,
-        "note": "White plays the sacrifice",
+        "note": "The Caro-Kann ICBM sacrifice",
         "highlight": true
       },
       {
@@ -642,7 +642,7 @@
         "white": 6154,
         "draws": 44,
         "black": 888,
-        "note": "White plays Romeo’s Mate",
+        "note": "Romeo’s Mate, the forced-mate finish",
         "highlight": true
       }
     ],

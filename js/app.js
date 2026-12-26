@@ -51,9 +51,9 @@ const OPENING_NOTES = {
   8: "4...exd3.",
   9: "5.Bxd3. The bishop joins the attack on f7.",
   10: "5...h6. Black hits the knight on g5.",
-  11: "6.Nxf7!! The Dennison Gambit. The knight offers itself on f7.",
+  11: "6.Nxf7!! The Caro-Kann ICBM sacrifice. The knight offers itself on f7.",
   12: "6...Kxf7. Black accepts with the king.",
-  13: "7.Qh5+. Black has three legal moves: g6, Ke6, and Kf6. Every one is forced mate.",
+  13: "7.Qh5+. Romeo’s Mate. Black has three legal moves: g6, Ke6, and Kf6. Every one is forced mate.",
 };
 
 const LINE_NOTES = {
@@ -329,8 +329,8 @@ function fillStats() {
   const rows = [
     ["Caro-Kann ICBM", "1.e4 c6 … d3, dxe4, Ng5", s.icbm],
     ["The knight lands on f7", "White plays Nxf7 in the ICBM", s.nxf7],
-    ["The Dennison Gambit", "5...h6 6.Nxf7", s.h6],
-    ["Accepted, then 7.Qh5+", "6...Kxf7 7.Qh5+", s.accepted],
+    ["The ICBM sacrifice after ...h6", "5...h6 6.Nxf7", s.h6],
+    ["Romeo’s Mate", "6...Kxf7 7.Qh5+", s.accepted],
     ["Declined or otherwise", "Black does not allow Kxf7 Qh5+", s.declined],
   ];
   $("records").innerHTML = rows.map(([t, sub, r]) =>
@@ -385,7 +385,7 @@ function fillGlobal() {
   const nxf7 = g.funnel.find((r) => r.move === "6.Nxf7");
   const bg6 = g.funnel.find((r) => r.move === "7.Bg6+");
   const qh5 = g.funnel.find((r) => r.move === "7.Qh5+");
-  $("global-note").textContent = "Lichess opening explorer, all rated games, every speed and rating, retrieved December 26, 2026. After 5...h6, White plays 6.Nxf7 in " + pct(nxf7.games, nxf7.of) + " of games. After 6...Kxf7, " + pct(bg6.games, bg6.of) + " of White players check with 7.Bg6+, and only " + pct(qh5.games, qh5.of) + " play 7.Qh5+, Romeo’s Mate. Your record is your own Chess.com and Lichess games.";
+  $("global-note").textContent = "Lichess opening explorer, all rated games, every speed and rating, retrieved December 26, 2026. After 5...h6, White plays 6.Nxf7 in " + pct(nxf7.games, nxf7.of) + " of games. After 6...Kxf7, " + pct(bg6.games, bg6.of) + " of White players check with 7.Bg6+, and only " + pct(qh5.games, qh5.of) + " play 7.Qh5+, Romeo’s Mate, the forced-mate finish. Your record is your own Chess.com and Lichess games.";
 }
 
 function fillCards() {
