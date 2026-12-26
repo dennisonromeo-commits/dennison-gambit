@@ -242,6 +242,40 @@ export function initScenes({ chess, nav, gl }) {
       }
     }
 
+
+    // 6. Transition II -> III: Ink Flood from mated king's real square
+    if (inkSec) {
+      const ir = inkSec.getBoundingClientRect();
+      const inkInView = ir.top <= 4 && ir.bottom >= window.innerHeight - 4;
+      const ip = sectionProgress(inkSec);
+      const origin = chess && chess.getMatedKingNorm ? chess.getMatedKingNorm() : { x: 0.68, y: 0.25 };
+      const inkGlUsed = gl && inkInView ? gl.renderInkFlood(ip, origin.x, origin.y) : (gl && !inkInView && ip <= 0 ? false : false);
+      if (gl && !inkInView) {
+        // Ensure ink shader doesn't linger off-screen
+        if (ir.bottom < 0 || ir.top > window.innerHeight) gl.renderInkFlood(0, origin.x, origin.y);
+      }
+
+      if (inkUnder) {
+        const rev = clamp01((ip - 0.52) / 0.42);
+        inkUnder.style.opacity = String(0.15 + rev * 0.85);
+        inkUnder.style.transform = `translate3d(0, ${((1 - rev) * 20).toFixed(1)}px, 0)`;
+      }
+
+      if (inkCssBlob) {
+        if (inkGlUsed) {
+          inkCssBlob.style.opacity = "0";
+        } else {
+          const flood = clamp01(ip / 0.55);
+          const drain = clamp01((ip - 0.58) / 0.42);
+          const sc = 0.08 + flood * 2.6;
+          inkCssBlob.style.left = (origin.x * 100).toFixed(1) + "%";
+          inkCssBlob.style.top = (origin.y * 100).toFixed(1) + "%";
+          inkCssBlob.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)})`;
+          inkCssBlob.style.opacity = String(Math.max(0, (flood > 0.01 ? 0.94 : 0) * (1 - drain)));
+        }
+      }
+    }
+
     const workMs = performance.now() - frameStart;
     if (workMs > 38) {
       slowFrames++;

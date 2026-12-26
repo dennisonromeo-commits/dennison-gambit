@@ -199,8 +199,12 @@
 
       <div class="stage" id="main-stage">
         <div class="board-col">
-          <div class="board-frame gilded-frame">
+          <div class="board-frame gilded-frame" id="main-frame" data-mode="explore">
             <div id="main-board" class="board"></div>
+            <svg id="main-fx" class="board-fx-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
+            <div id="mate-stamp" class="mate-wax-stamp" aria-hidden="true">
+              <span class="stamp-ring">Checkmate</span>
+            </div>
           </div>
           <div class="controls" aria-label="Board controls">
             <button id="btn-start" type="button" aria-label="Start position">|&lsaquo;</button>
@@ -210,38 +214,70 @@
             <button id="btn-play" type="button" class="wide">Play</button>
             <button id="btn-reset" type="button" class="wide">Reset</button>
           </div>
+          <div class="board-readout" aria-live="polite">
+            <p class="status" id="status"></p>
+            <p class="comment" id="comment"></p>
+          </div>
         </div>
         <div class="panel parchment-panel">
           <div id="explore-ui">
             <div class="tabs doors-tabs" role="tablist" aria-label="Forced mate lines">
               <button role="tab" class="tab door-tab on" data-line="g6" aria-selected="true" type="button">
-                <span class="door-arch" aria-hidden="true"></span>
-                <span class="moves">7...g6</span>
-                <small>Mate in 1</small>
+                <span class="door-frame" aria-hidden="true">
+                  <span class="door-glow"></span>
+                  <span class="door-leaf"><span class="door-handle"></span></span>
+                </span>
+                <span class="door-label"><span class="moves">7...g6</span><small>Mate in 1</small></span>
               </button>
               <button role="tab" class="tab door-tab" data-line="ke6" aria-selected="false" type="button">
-                <span class="door-arch" aria-hidden="true"></span>
-                <span class="moves">7...Ke6</span>
-                <small>Mate in 4</small>
+                <span class="door-frame" aria-hidden="true">
+                  <span class="door-glow"></span>
+                  <span class="door-leaf"><span class="door-handle"></span></span>
+                </span>
+                <span class="door-label"><span class="moves">7...Ke6</span><small>Mate in 4</small></span>
               </button>
               <button role="tab" class="tab door-tab" data-line="kf6" aria-selected="false" type="button">
-                <span class="door-arch" aria-hidden="true"></span>
-                <span class="moves">7...Kf6</span>
-                <small>Mate in 5</small>
+                <span class="door-frame" aria-hidden="true">
+                  <span class="door-glow"></span>
+                  <span class="door-leaf"><span class="door-handle"></span></span>
+                </span>
+                <span class="door-label"><span class="moves">7...Kf6</span><small>Mate in 5</small></span>
               </button>
             </div>
           </div>
           <div id="play-ui" hidden>
             <p class="play-intro">You are Black. The position is after <span class="moves">7.Qh5+</span>. Move any Black piece. White answers every legal reply with the forced mate.</p>
-            <button id="btn-again" class="ghost" type="button">Try again</button>
+            <div class="play-actions">
+              <button id="btn-again" class="ghost" type="button">Try again</button>
+              <div class="seals-tray" id="seals-tray" aria-label="Wax seals earned in Play Black">
+                <span class="seal-slot" data-seal="g6" title="Lose behind 7...g6"><i class="seal-disc">I</i><small class="moves">g6</small></span>
+                <span class="seal-slot" data-seal="ke6" title="Lose behind 7...Ke6"><i class="seal-disc">II</i><small class="moves">Ke6</small></span>
+                <span class="seal-slot" data-seal="kf6" title="Lose behind 7...Kf6"><i class="seal-disc">III</i><small class="moves">Kf6</small></span>
+              </div>
+            </div>
+            <figure id="stocks-illumination" class="stocks-illumination" hidden>
+              <div class="stocks-frame">
+                <img src="img/art/king-stocks.webp" alt="Illuminated miniature of the Black King locked in wooden stocks while the armored snail stands guard" width="960" height="720" loading="lazy" decoding="async">
+              </div>
+              <figcaption>All three doors sealed. The Black King sits in the stocks, and the armored snail stands guard.</figcaption>
+            </figure>
           </div>
-          <p class="status" id="status" aria-live="polite"></p>
-          <p class="comment" id="comment"></p>
           <div class="movelist moves" id="movelist" aria-label="Moves"></div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- ==================== TRANSITION II -> III: INK FLOOD ==================== -->
+  <div id="ink-stage" class="ink-stage" data-chapter="doors" aria-hidden="true">
+    <div class="ink-pin">
+      <div class="ink-under">
+        <span class="chapter-num">Chapter III</span>
+        <span class="display-title">The Ledger</span>
+      </div>
+      <div class="ink-css-blob" id="ink-css-blob"></div>
+    </div>
+  </div>
 
   <!-- ==================== CHAPTER III: THE LEDGER (#record) ==================== -->
   <section id="record" class="chapter chapter-ledger" data-chapter="ledger" aria-label="Chapter III: The Ledger">

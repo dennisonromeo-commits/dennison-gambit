@@ -2023,3 +2023,427 @@ body.gl-curl-on .curl-css-sheet {
     display: none;
   }
 }
+
+/* ==========================================================================
+   PHASE 3: THREE DOORS, BOARD FX, CHECKMATE STAMP, PLAY BLACK SEALS & INK FLOOD
+   ========================================================================== */
+
+/* Phone-first sizing so board + controls + current status/comment fit on 390x844 */
+.chapter-doors .chapter-inner {
+  padding-top: 24px;
+  padding-bottom: 36px;
+}
+
+.chapter-doors .sec-head {
+  margin-bottom: 14px;
+}
+
+.chapter-doors .sec-head .lede {
+  margin-bottom: 0;
+}
+
+#main-frame {
+  width: min(100%, 420px, 50svh);
+  margin: 0 auto;
+  transition: box-shadow 0.35s ease;
+}
+
+/* Explore/Replay allows vertical page scroll starting on the board; Play Black prevents page scroll when dragging */
+.board {
+  touch-action: pan-y;
+}
+
+#main-frame[data-mode="play"] #main-board,
+#main-frame[data-mode="play"] #main-board cg-board {
+  touch-action: none;
+}
+
+/* Saffron light spill across the board when a door swings open */
+#main-frame.saffron-spill {
+  animation: saffronSpill 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes saffronSpill {
+  0% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(240, 176, 46, 0); }
+  35% { box-shadow: 0 10px 34px rgba(240, 176, 46, 0.72), 0 0 42px 8px rgba(248, 223, 138, 0.55); }
+  100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(240, 176, 46, 0); }
+}
+
+/* Compact readout directly below controls so board + controls + comment fit on 1 screen */
+.board-readout {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(244, 227, 184, 0.96);
+  border: 1.5px solid var(--gold);
+  color: var(--ink-dark);
+}
+
+.board-readout .status {
+  margin: 0 0 2px;
+  font-size: 13px;
+}
+
+.board-readout .comment {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Board SVG FX overlay (dust puff, computed gold attack beams, cracked square) */
+.board-fx-svg {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dust-ring {
+  fill: none;
+  stroke: rgba(248, 223, 138, 0.85);
+  stroke-width: 8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dustBurst 0.42s ease-out forwards;
+}
+
+.dust-mote {
+  fill: rgba(244, 227, 184, 0.85);
+  animation: dustFade 0.42s ease-out forwards;
+}
+
+@keyframes dustBurst {
+  0% { opacity: 0.95; stroke-width: 12; transform: scale(0.45); }
+  100% { opacity: 0; stroke-width: 2; transform: scale(1.65); }
+}
+
+@keyframes dustFade {
+  0% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+.gold-beam-glow {
+  stroke: rgba(240, 176, 46, 0.55);
+  stroke-width: 26;
+  stroke-linecap: round;
+  animation: beamPulse 0.9s ease-in-out infinite alternate;
+}
+
+.gold-beam-core {
+  stroke: url(#goldBeamGrad);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.beam-flare {
+  fill: rgba(255, 240, 170, 0.55);
+  stroke: #D9A62E;
+  stroke-width: 5;
+}
+
+.beam-locked {
+  filter: drop-shadow(0 0 8px rgba(248, 223, 138, 0.9));
+}
+
+@keyframes beamPulse {
+  0% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+
+/* Cracked square + Toppled Black King on Checkmate */
+.mate-crack {
+  fill: none;
+  stroke: #24100E;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px rgba(248, 223, 138, 0.8));
+}
+
+#main-frame.mate-active cg-board piece.king.black {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+/* Vermilion wax "Checkmate" stamp beside/over board corner */
+.mate-wax-stamp {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  z-index: 8;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #E2401F 0%, #9E1E12 65%, #5A100A 100%);
+  border: 2.5px solid var(--gold-hi);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 230, 180, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--vellum);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.65) rotate(-18deg);
+  transition: opacity 0.22s ease, transform 0.34s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.mate-wax-stamp .stamp-ring {
+  padding: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(248, 223, 138, 0.65);
+  line-height: 1.05;
+}
+
+.mate-wax-stamp.stamped {
+  opacity: 1;
+  transform: scale(1) rotate(-10deg);
+}
+
+/* Three Painted 3D Swinging Doors */
+.doors-tabs {
+  perspective: 700px;
+}
+
+.door-tab {
+  overflow: visible;
+  min-height: 76px;
+  padding: 8px 4px;
+  background: linear-gradient(180deg, #3A120E, #1F0806);
+  border: 2px solid var(--gold-lo);
+  border-radius: 34px 34px 6px 6px;
+}
+
+.door-frame {
+  position: absolute;
+  inset: 3px;
+  border-radius: 30px 30px 4px 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, #FFF3B8 0%, #F0B02E 52%, #B8321F 100%);
+  opacity: 0.12;
+  transition: opacity 0.35s ease;
+}
+
+.door-leaf {
+  position: absolute;
+  inset: 0;
+  border-radius: 30px 30px 4px 4px;
+  background: linear-gradient(180deg, #2E7A6D 0%, #1B4F46 100%);
+  border: 1px solid rgba(248, 223, 138, 0.45);
+  transform-origin: left center;
+  transform: rotateY(0deg);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.35);
+}
+
+.door-handle {
+  position: absolute;
+  right: 8px;
+  top: 52%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-hi);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+}
+
+.door-tab.on .door-glow {
+  opacity: 0.95;
+}
+
+.door-tab.on .door-leaf {
+  transform: rotateY(-68deg);
+}
+
+.door-label {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.door-tab.on .door-label {
+  color: #24100E;
+  text-shadow: 0 1px 2px rgba(255, 245, 200, 0.85);
+}
+
+.door-tab.on .door-label small {
+  color: #5A1420;
+  font-weight: 700;
+}
+
+/* Play Black mode: Hall darkens around the board + 3 Wax Seals + King in Stocks */
+.chapter-doors {
+  transition: background-color 0.45s ease;
+}
+
+.chapter-doors.play-dark {
+  background: #4E110B;
+}
+
+.chapter-doors.play-dark .doors-backdrop {
+  opacity: 0.14;
+}
+
+.play-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.play-actions .ghost {
+  margin-bottom: 0;
+}
+
+.seals-tray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seal-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #5E4326;
+}
+
+.seal-disc {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(142, 100, 20, 0.55);
+  background: rgba(142, 100, 20, 0.08);
+  color: rgba(142, 100, 20, 0.65);
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1.4, 0.36, 1), background 0.3s ease;
+}
+
+.seal-slot.earned .seal-disc {
+  border: 2px solid var(--gold-hi);
+  background: radial-gradient(circle at 35% 30%, #E2401F 0%, #9E1E12 72%, #5A100A 100%);
+  color: var(--vellum);
+  box-shadow: 0 3px 8px rgba(90, 16, 10, 0.45);
+  transform: scale(1.08);
+}
+
+.stocks-illumination {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: #3B0E14;
+  border: 2px solid var(--gold);
+  color: var(--vellum);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.stocks-frame {
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.5px solid var(--gold-hi);
+}
+
+.stocks-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.stocks-illumination figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-style: italic;
+  color: var(--gold-hi);
+  text-align: center;
+}
+
+/* Transition II -> III: Ink Flood */
+.ink-stage {
+  position: relative;
+  height: 145svh;
+  background: linear-gradient(180deg, var(--vermilion) 0%, #24100E 48%, var(--vellum) 100%);
+  overflow-x: clip;
+}
+
+.ink-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ink-under {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 20px 28px;
+  border-radius: 10px;
+  background: rgba(244, 227, 184, 0.94);
+  border: 2px solid var(--gold);
+  color: var(--ink-dark);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.ink-under .chapter-num {
+  color: var(--vermilion-deep);
+}
+
+.ink-under .display-title {
+  display: block;
+  font-size: clamp(32px, 9vw, 52px);
+  color: var(--ink-dark);
+}
+
+.ink-css-blob {
+  position: absolute;
+  left: 68%;
+  top: 32%;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, #140F1C 0%, #1C1526 68%, rgba(28, 21, 38, 0) 100%);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.08);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-stage { height: auto; }
+  .ink-pin { position: relative; height: auto; padding: 28px 16px; }
+  .ink-css-blob { display: none; }
+  .door-leaf { transition: none; }
+}

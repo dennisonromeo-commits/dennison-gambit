@@ -100,6 +100,112 @@ void main() {
 }
 `;
 
+
+const QUAD_VERT_SRC = `#version 300 es
+precision highp float;
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos;
+  gl_Position = vec4(aPos.x * 2.0 - 1.0, 1.0 - aPos.y * 2.0, 0.0, 1.0);
+}
+`;
+
+const INK_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform float uProgress;
+uniform vec2 uOrigin;
+uniform float uAspect;
+out vec4 outColor;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p *= 2.05;
+    a *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  float p = clamp(uProgress, 0.0, 1.0);
+  vec2 d = vUv - uOrigin;
+  d.x *= uAspect;
+  float dist = length(d);
+  float n = fbm(vUv * 6.5 + vec2(p * 1.4, -p * 0.9)) * 0.24;
+
+  // Phase 1 (0..0.55): dark iron-gall ink spreads outward from mated king square
+  float floodP = clamp(p / 0.55, 0.0, 1.0);
+  float radius = floodP * 1.85;
+  float spreadMask = 1.0 - smoothstep(radius - 0.14, radius + 0.04, dist + n);
+
+  // Phase 2 (0.58..1.0): ink drains into horizontal manuscript text lines revealing warm vellum
+  float drainP = clamp((p - 0.58) / 0.42, 0.0, 1.0);
+  float lineBand = abs(fract(vUv.y * 14.0) - 0.5);
+  float drainMask = 1.0 - smoothstep(drainP * 1.15 - 0.12, drainP * 1.15 + 0.06, lineBand * 1.8 + n * 0.7);
+  float alpha = spreadMask * (1.0 - drainMask * drainP);
+
+  // Rich iron-gall midnight ink with subtle gilded wet edge
+  float edge = smoothstep(radius - 0.16, radius - 0.04, dist + n) * spreadMask * (1.0 - drainP);
+  vec3 inkCol = mix(vec3(0.09, 0.07, 0.12), vec3(0.85, 0.65, 0.18), edge * 0.55);
+  outColor = vec4(inkCol, clamp(alpha, 0.0, 0.98));
+}
+`;
+
+const LOOM_FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+uniform float uProgress;
+out vec4 outColor;
+
+void main() {
+  float p = clamp(uProgress, 0.0, 1.0);
+  // Warp threads drop down (0..0.35), then shuttle weaves row by row (0.25..0.95)
+  float warpP = clamp(p / 0.35, 0.0, 1.0);
+  float weaveP = clamp((p - 0.20) / 0.72, 0.0, 1.0);
+  float fadeOut = 1.0 - smoothstep(0.86, 1.0, p);
+
+  float warpLine = smoothstep(0.42, 0.49, abs(fract(vUv.x * 36.0) - 0.5));
+  float warpVisible = step(vUv.y, warpP * 1.08) * warpLine;
+
+  float row = floor(vUv.y * 28.0);
+  float woven = step(vUv.y, weaveP);
+  float overUnder = mod(row + floor(vUv.x * 36.0), 2.0);
+  vec3 plum = vec3(0.43, 0.12, 0.29);
+  vec3 madder = vec3(0.58, 0.14, 0.24);
+  vec3 gold = vec3(0.88, 0.68, 0.22);
+
+  // Shuttle glint right at the active weave row
+  float shuttleY = weaveP;
+  float shuttleX = mod(floor(weaveP * 28.0), 2.0) < 0.5 ? fract(weaveP * 28.0) : 1.0 - fract(weaveP * 28.0);
+  float shuttleGlow = exp(-length((vUv - vec2(shuttleX, shuttleY)) * vec2(12.0, 32.0)));
+
+  vec3 cloth = mix(plum, madder, overUnder * 0.65);
+  cloth = mix(cloth, gold, warpLine * 0.25);
+
+  vec3 col = mix(gold * 0.92, cloth, woven);
+  col += gold * shuttleGlow * 0.9;
+  float a = max(warpVisible * 0.78, woven * 0.96);
+  a = max(a, shuttleGlow * 0.85) * fadeOut;
+  outColor = vec4(col, clamp(a, 0.0, 1.0));
+}
+`;
+
 function compile(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
@@ -224,6 +330,10 @@ export function initGL(canvas) {
   let texBack = null;
   let uProgress = null;
   let uAspect = null;
+  let inkProg = null;
+  let loomProg = null;
+  let quadVao = null;
+  let activeMode = 'none';
   let ready = false;
   let disabled = false;
   let lastP = -1;
@@ -285,6 +395,30 @@ export function initGL(canvas) {
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+
+      // Fullscreen quad for Ink Flood (II->III) & Loom Weave (IV->V)
+      const qvs = compile(gl, gl.VERTEX_SHADER, QUAD_VERT_SRC);
+      const ifs = compile(gl, gl.FRAGMENT_SHADER, INK_FRAG_SRC);
+      inkProg = gl.createProgram();
+      gl.attachShader(inkProg, qvs);
+      gl.attachShader(inkProg, ifs);
+      gl.linkProgram(inkProg);
+
+      const lfs = compile(gl, gl.FRAGMENT_SHADER, LOOM_FRAG_SRC);
+      loomProg = gl.createProgram();
+      gl.attachShader(loomProg, qvs);
+      gl.attachShader(loomProg, lfs);
+      gl.linkProgram(loomProg);
+
+      quadVao = gl.createVertexArray();
+      gl.bindVertexArray(quadVao);
+      const qbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, qbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 0,1, 1,0, 1,1]), gl.STATIC_DRAW);
+      const qLoc = gl.getAttribLocation(inkProg, "aPos");
+      gl.enableVertexAttribArray(qLoc);
+      gl.vertexAttribPointer(qLoc, 2, gl.FLOAT, false, 0, 0);
 
       ready = true;
       resize();
@@ -355,6 +489,7 @@ export function initGL(canvas) {
       }
       return true;
     }
+    activeMode = "curl";
     canvas.classList.add("active");
     document.body.classList.add("gl-curl-on");
     if (Math.abs(p - lastP) < 0.0005) return true;
@@ -376,6 +511,65 @@ export function initGL(canvas) {
     return true;
   }
 
+
+  function clearStage() {
+    if (!gl || !ready) return;
+    canvas.classList.remove("active");
+    document.body.classList.remove("gl-curl-on");
+    if (activeMode !== "none") {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      activeMode = "none";
+      lastP = -1;
+    }
+  }
+
+  function renderInkFlood(progress, originX = 0.5, originY = 0.42) {
+    if (disabled || !ready || !gl || !inkProg) return false;
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.005 || p >= 0.995) {
+      if (activeMode === "ink") clearStage();
+      return true;
+    }
+    activeMode = "ink";
+    canvas.classList.add("active");
+    document.body.classList.remove("gl-curl-on");
+    resize();
+    gl.disable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(inkProg);
+    gl.bindVertexArray(quadVao);
+    gl.uniform1f(gl.getUniformLocation(inkProg, "uProgress"), p);
+    gl.uniform2f(gl.getUniformLocation(inkProg, "uOrigin"), originX, originY);
+    gl.uniform1f(gl.getUniformLocation(inkProg, "uAspect"), canvas.width / Math.max(1, canvas.height));
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.enable(gl.DEPTH_TEST);
+    return true;
+  }
+
+  function renderLoomWeave(progress) {
+    if (disabled || !ready || !gl || !loomProg) return false;
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.005 || p >= 0.995) {
+      if (activeMode === "loom") clearStage();
+      return true;
+    }
+    activeMode = "loom";
+    canvas.classList.add("active");
+    document.body.classList.remove("gl-curl-on");
+    resize();
+    gl.disable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(loomProg);
+    gl.bindVertexArray(quadVao);
+    gl.uniform1f(gl.getUniformLocation(loomProg, "uProgress"), p);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.enable(gl.DEPTH_TEST);
+    return true;
+  }
+
   function disable() {
     disabled = true;
     canvas.classList.remove("active");
@@ -385,6 +579,9 @@ export function initGL(canvas) {
   return {
     isReady: () => ready && !disabled,
     renderPageCurl,
+    renderInkFlood,
+    renderLoomWeave,
+    clearStage,
     disable,
   };
 }
