@@ -140,7 +140,12 @@ function withViewTransition(fn) {
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (typeof document.startViewTransition === "function" && !reduced) {
     try {
-      document.startViewTransition(fn);
+      const vt = document.startViewTransition(fn);
+      if (vt) {
+        if (vt.ready && typeof vt.ready.catch === "function") vt.ready.catch(() => {});
+        if (vt.finished && typeof vt.finished.catch === "function") vt.finished.catch(() => {});
+        if (vt.updateCallbackDone && typeof vt.updateCallbackDone.catch === "function") vt.updateCallbackDone.catch(() => {});
+      }
       return;
     } catch (_) {}
   }
@@ -947,6 +952,57 @@ export function initChess(DATA, hooks = {}) {
   );
   $("btn-prev").addEventListener("click", () => { activeBoard = "main"; stepMain(-1); });
   $("btn-next").addEventListener("click", () => { activeBoard = "main"; stepMain(1); });
+  $("btn-start").addEventListener("click", () => { activeBoard = "main"; jumpMain("start"); });
+  $("btn-end").addEventListener("click", () => { activeBoard = "main"; jumpMain("end"); });
+  $("btn-reset").addEventListener("click", () => {
+    activeBoard = "main";
+    if (main.mode === "explore") loadLine(main.line, false);
+    else startPlay();
+  });
+  $("btn-again").addEventListener("click", () => { activeBoard = "main"; startPlay(); });
+  $("btn-play").addEventListener("click", () => {
+    activeBoard = "main";
+    if (main.timer) { stopAuto(); return; }
+    if (main.p >= main.san.length) main.p = 0;
+    $("btn-play").textContent = "Pause";
+    drawExplore(true);
+    main.timer = setInterval(() => {
+      if (main.p >= main.san.length) { stopAuto(); return; }
+      main.p++;
+      drawExplore(true);
+      if (main.p >= main.san.length) stopAuto();
+    }, 900);
+  });
+
+  $("rp-prev").addEventListener("click", () => { activeBoard = "replay"; rpStop(); rpGo(rp.p - 1); });
+  $("rp-next").addEventListener("click", () => { activeBoard = "replay"; rpStop(); rpGo(rp.p + 1); });
+  $("rp-start").addEventListener("click", () => { activeBoard = "replay"; rpStop(); rpGo(0); });
+  $("rp-end").addEventListener("click", () => { activeBoard = "replay"; rpStop(); rpGo(rp.pos.length - 1); });
+  $("rp-play").addEventListener("click", () => {
+    activeBoard = "replay";
+    if (rp.timer) { rpStop(); return; }
+    if (rp.p >= rp.pos.length - 1) rp.p = 0;
+    $("rp-play").textContent = "Pause";
+    rpDraw();
+    rp.timer = setInterval(() => {
+      if (rp.p >= rp.pos.length - 1) { rpStop(); return; }
+      rpGo(rp.p + 1);
+      if (rp.p >= rp.pos.length - 1) rpStop();
+    }, 800);
+  });
+
+  // Bug 5 fix: Arrow keys drive whichever board is currently active!
+  document.addEventListener("keydown", (e) => {
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const delta = e.key === "ArrowLeft" ? -1 : 1;
+    if (activeBoard === "replay" && !$("replay-stage").hidden) {
+      rpStop();
+      rpGo(rp.p + delta);
+    } else {
+      stepMain(delta);
+    }
+  });
   $("btn-start").addEventListener("click", () => { activeBoard = "main"; jumpMain("start"); });
   $("btn-end").addEventListener("click", () => { activeBoard = "main"; jumpMain("end"); });
   $("btn-reset").addEventListener("click", () => {

@@ -20,11 +20,16 @@ export function renderStats(data) {
 
   // 1. Hero 4 Headline Stats (Hanging Heraldic Shields) — Checkmates first
   const mateRate = ((100 * s.accepted.mates) / s.accepted.w).toFixed(1);
+  const lines = Array.isArray(data.lines) ? data.lines : [];
+  const totalReplies = lines.length;
+  const forcedMateReplies = lines.filter(
+    (l) => Array.isArray(l.moves) && l.moves.length > 0 && l.moves[l.moves.length - 1].endsWith("#")
+  ).length;
   const strip = [
     [String(s.accepted.mates), "Checkmates with Romeo’s Mate"],
     [mateRate + "%", "Of those wins end in checkmate"],
     [String(s.h6.mates), "Checkmates after ...h6 6.Nxf7"],
-    [String(s.icbm.games), "Caro-Kann ICBM games"],
+    [forcedMateReplies + " of " + totalReplies, "replies are forced mate"],
   ];
   const stripEl = $("strip");
   if (stripEl) {
@@ -38,8 +43,6 @@ export function renderStats(data) {
   const rows = [
     ["Romeo’s Mate", "6...Kxf7 7.Qh5+", s.accepted],
     ["The ICBM sacrifice after ...h6", "5...h6 6.Nxf7", s.h6],
-    ["The knight lands on f7", "White plays Nxf7 in the ICBM", s.nxf7],
-    ["Caro-Kann ICBM", "1.e4 c6 … d3, dxe4, Ng5", s.icbm],
   ];
   const recordsEl = $("records");
   if (recordsEl) {
