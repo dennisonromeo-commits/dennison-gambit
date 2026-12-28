@@ -310,8 +310,10 @@ body[data-chapter="colophon"] .comet-fill {
   justify-content: space-between;
   gap: 12px;
   padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px 22px;
-  background: linear-gradient(180deg, rgba(35, 11, 17, 0.86), rgba(35, 11, 17, 0.0));
-  pointer-events: none;
+  background: #230B11;
+  border-bottom: 1.5px solid rgba(217, 166, 46, 0.55);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
 }
 
 .top-bar > * {
@@ -403,10 +405,7 @@ body[data-chapter="colophon"] .comet-fill {
   background: var(--oxblood-deep);
 }
 
-.chapter-cover.cover-skipped {
-  height: auto;
-  display: none;
-}
+/* H1: Cover stays rendered and reachable on repeat visits */
 
 .cover-pin {
   position: sticky;
@@ -1962,9 +1961,9 @@ body.gl-curl-on .curl-css-sheet {
   .rec-nums { display: contents; }
 
   .frow {
-    grid-template-columns: 110px minmax(0, 1.1fr) minmax(160px, 1fr) auto auto;
+    grid-template-columns: 36px 104px minmax(140px, 1.05fr) minmax(200px, 1.35fr) 74px 96px;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
   }
   .frow-nums { display: contents; }
 
@@ -2139,8 +2138,8 @@ body.gl-curl-on .curl-css-sheet {
 }
 
 .beam-flare {
-  fill: rgba(255, 240, 170, 0.55);
-  stroke: #D9A62E;
+  fill: none;
+  stroke: rgba(248, 223, 138, 0.92);
   stroke-width: 5;
 }
 
@@ -2167,27 +2166,37 @@ body.gl-curl-on .curl-css-sheet {
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
 }
 
-/* Vermilion wax "Checkmate" stamp beside/over board corner */
+/* Vermilion wax "Checkmate" stamp cleanly outside the board in .board-readout */
+.board-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.board-readout .readout-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .mate-wax-stamp {
-  position: absolute;
-  right: -6px;
-  top: -10px;
-  z-index: 8;
-  width: 82px;
-  height: 82px;
+  position: relative;
+  flex: 0 0 auto;
+  width: 74px;
+  height: 74px;
+  display: none;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #E2401F 0%, #9E1E12 65%, #5A100A 100%);
   border: 2.5px solid var(--gold-hi);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 230, 180, 0.35);
-  display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   color: var(--vellum);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   pointer-events: none;
   opacity: 0;
@@ -2203,8 +2212,9 @@ body.gl-curl-on .curl-css-sheet {
 }
 
 .mate-wax-stamp.stamped {
+  display: flex;
   opacity: 1;
-  transform: scale(1) rotate(-10deg);
+  transform: scale(1) rotate(-8deg);
 }
 
 /* Three Painted 3D Swinging Doors */
@@ -2274,17 +2284,25 @@ body.gl-curl-on .curl-css-sheet {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  gap: 1px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(20, 10, 12, 0.78);
+  border: 1px solid rgba(248, 223, 138, 0.4);
+  color: var(--vellum);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .door-tab.on .door-label {
-  color: #24100E;
-  text-shadow: 0 1px 2px rgba(255, 245, 200, 0.85);
+  background: #230B11;
+  border: 1.5px solid var(--gold-hi);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  color: var(--gold-hi);
+  text-shadow: none;
 }
 
 .door-tab.on .door-label small {
-  color: #5A1420;
+  color: var(--vellum);
   font-weight: 700;
 }
 
@@ -2482,13 +2500,18 @@ body.gl-curl-on .curl-css-sheet {
 .pennant-flag {
   height: 100%;
   transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   background: linear-gradient(90deg, #1B2F7A 0%, #2C48A3 62%, #D9A62E 100%);
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
-  transition: transform 0.35s ease-out;
   will-change: transform;
 }
 
-.rec[data-rec="3"] .pennant-flag {
+.pennant-flag.unfurled {
+  transform: scaleX(1);
+}
+
+.rec[data-rec="0"] .pennant-flag {
   background: linear-gradient(90deg, #B8321F 0%, #E2401F 60%, #F0B02E 100%);
 }
 
@@ -3080,4 +3103,62 @@ body.gl-curl-on .curl-css-sheet {
 
 @media (prefers-reduced-motion: reduce) {
   .margin-creature { transform: none !important; animation: none !important; }
+}
+
+/* ==========================================================================
+   M1 HOTFIX OVERRIDES (C2, C4, C5, H3, H4 bar-label, H5, T1.4)
+   ========================================================================== */
+/* C2: Hide top bar while replay modal is active so Close button is never covered */
+body.replay-modal-active .top-bar {
+  display: none;
+}
+
+/* C4: Never force uppercase on chess notation */
+.kicker,
+.frow .pos,
+#rp-branch,
+.status,
+.moves {
+  text-transform: none;
+}
+
+/* C5: Keep file letters a-h aligned cleanly inside their squares */
+.cg-wrap coords.files {
+  left: 0;
+  bottom: 1px;
+  width: 100%;
+}
+
+.cg-wrap coords.files coord {
+  text-align: left;
+  padding-left: 3px;
+}
+
+/* H3: Never shrink tapestry mini-boards with an inner border */
+.card .mini,
+.mini-wrap {
+  border: 0;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.mini-wrap .mini {
+  box-shadow: none;
+}
+
+/* H4: Prevent bar-label collisions */
+.bar-label {
+  gap: 8px;
+}
+
+/* H5: Keep inline #replay-stage as a clean full-width block wrapping .replay-topbar + .replay-grid */
+.stage.replay-stage {
+  display: block;
+}
+
+/* T1.4: Checkmates-first reply cards */
+.reply .big small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-dark-soft);
 }

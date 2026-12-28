@@ -184,7 +184,7 @@ const HERO_CAPTIONS = {
   6: "3...dxe4 — Black takes the bait.",
   7: "4.Ng5 — The warhorse leaps toward the kingside.",
   8: "4...exd3 — Black takes again.",
-  9: "5.Bxd3 — The bishop aims down the diagonal at f7.",
+  9: "5.Bxd3 — The bishop takes aim at g6.",
   10: "5...h6 — Black challenges the knight.",
   11: "6.Nxf7!! — The knight lands on f7. Black to move.",
 };
@@ -199,7 +199,7 @@ const OPENING_NOTES = {
   6: "3...dxe4.",
   7: "4.Ng5. The knight heads for the kingside.",
   8: "4...exd3.",
-  9: "5.Bxd3. The bishop joins the attack on f7.",
+  9: "5.Bxd3. The bishop takes aim at g6.",
   10: "5...h6. Black hits the knight on g5.",
   11: "6.Nxf7!! The Caro-Kann ICBM sacrifice. The knight offers itself on f7.",
   12: "6...Kxf7. Black accepts with the king.",
@@ -229,9 +229,9 @@ const LINE_NOTES = {
     18: "9...Kd5. The main defense. Kd4 and Kxf4 are also forced mates.",
     19: "10.Qe4+. The king is pushed to c5.",
     20: "10...Kc5.",
-    21: "11.Be3+. The bishop clears the final escape square.",
-    22: "11...Kd6.",
-    23: "12.Bc5#. Checkmate.",
+    21: "11.Qc4+. The queen closes in.",
+    22: "11...Kb6.",
+    23: "12.Qb4#. Checkmate on the queenside.",
   },
 };
 
@@ -298,42 +298,53 @@ export function initChess(DATA, hooks = {}) {
       for (const b of info.beams) {
         const p1 = sqToCoords(b.from);
         const p2 = sqToCoords(b.to);
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        // Stop beam at the outer halo around the king so the king piece stays 100% visible
+        const trimStart = Math.min(26, dist * 0.25);
+        const trimEnd = Math.min(42, dist * 0.45);
+        const x1 = p1.x + (dx / dist) * trimStart;
+        const y1 = p1.y + (dy / dist) * trimStart;
+        const x2 = p2.x - (dx / dist) * trimEnd;
+        const y2 = p2.y - (dy / dist) * trimEnd;
+
         // Outer glow ray
         const glow = document.createElementNS(SVG_NS, "line");
-        glow.setAttribute("x1", String(p1.x));
-        glow.setAttribute("y1", String(p1.y));
-        glow.setAttribute("x2", String(p2.x));
-        glow.setAttribute("y2", String(p2.y));
+        glow.setAttribute("x1", x1.toFixed(1));
+        glow.setAttribute("y1", y1.toFixed(1));
+        glow.setAttribute("x2", x2.toFixed(1));
+        glow.setAttribute("y2", y2.toFixed(1));
         glow.setAttribute("class", info.isMate ? "gold-beam-glow beam-locked" : "gold-beam-glow");
         mainFx.appendChild(glow);
 
         // Inner bright gold shaft
         const shaft = document.createElementNS(SVG_NS, "line");
-        shaft.setAttribute("x1", String(p1.x));
-        shaft.setAttribute("y1", String(p1.y));
-        shaft.setAttribute("x2", String(p2.x));
-        shaft.setAttribute("y2", String(p2.y));
+        shaft.setAttribute("x1", x1.toFixed(1));
+        shaft.setAttribute("y1", y1.toFixed(1));
+        shaft.setAttribute("x2", x2.toFixed(1));
+        shaft.setAttribute("y2", y2.toFixed(1));
         shaft.setAttribute("class", info.isMate ? "gold-beam-core beam-locked" : "gold-beam-core");
         mainFx.appendChild(shaft);
 
-        // Target impact flare at king
+        // Hollow halo ring around the king so the piece is never obscured
         const flare = document.createElementNS(SVG_NS, "circle");
         flare.setAttribute("cx", String(p2.x));
         flare.setAttribute("cy", String(p2.y));
-        flare.setAttribute("r", info.isMate ? "36" : "24");
+        flare.setAttribute("r", info.isMate ? "43" : "38");
         flare.setAttribute("class", info.isMate ? "beam-flare beam-locked" : "beam-flare");
         mainFx.appendChild(flare);
       }
     }
 
-    // 3. Checkmate event: crack the mated square, topple the king, stamp vermilion wax!
+    // 3. Checkmate event: fracture the square perimeter around the king & stamp vermilion wax outside the board
     if (info.isMate) {
       lastMatedSquare = info.kingSq;
       const k = sqToCoords(info.kingSq);
       const crack = document.createElementNS(SVG_NS, "path");
       crack.setAttribute(
         "d",
-        `M ${k.x} ${k.y} L ${k.x - 36} ${k.y - 28} M ${k.x} ${k.y} L ${k.x + 34} ${k.y - 22} M ${k.x} ${k.y} L ${k.x + 28} ${k.y + 34} M ${k.x} ${k.y} L ${k.x - 30} ${k.y + 32} M ${k.x - 16} ${k.y - 12} L ${k.x - 24} ${k.y + 6} M ${k.x + 14} ${k.y + 16} L ${k.x + 38} ${k.y + 12}`
+        `M ${k.x - 34} ${k.y - 26} L ${k.x - 48} ${k.y - 44} M ${k.x + 34} ${k.y - 26} L ${k.x + 48} ${k.y - 42} M ${k.x + 32} ${k.y + 30} L ${k.x + 47} ${k.y + 46} M ${k.x - 32} ${k.y + 30} L ${k.x - 47} ${k.y + 45} M ${k.x - 42} ${k.y - 6} L ${k.x - 50} ${k.y + 8} M ${k.x + 42} ${k.y + 6} L ${k.x + 50} ${k.y - 10}`
       );
       crack.setAttribute("class", "mate-crack");
       mainFx.appendChild(crack);

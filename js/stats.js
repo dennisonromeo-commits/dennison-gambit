@@ -1,27 +1,30 @@
 // js/stats.js — Populates every statistic strictly from data/gambit.json at runtime.
 // Never invents, hard-codes, or re-rounds any number.
+// Section 2 direction: lead with checkmates everywhere; no W-L-D or loss counts.
 
 const $ = (id) => document.getElementById(id);
 
-function fmtRec(s) {
-  return s.w + "–" + s.l + "–" + s.d;
-}
-
 function pct(n, d) {
   return ((100 * n) / d).toFixed(1) + "%";
+}
+
+function fmtPct(v) {
+  return Math.abs(v - Math.round(v)) < 0.05 && Math.round(v) === 100
+    ? "100%"
+    : v.toFixed(1) + "%";
 }
 
 export function renderStats(data) {
   const s = data.stats;
   const g = data.global;
 
-  // 1. Hero 4 Headline Stats (Hanging Heraldic Shields)
+  // 1. Hero 4 Headline Stats (Hanging Heraldic Shields) — Checkmates first
   const mateRate = ((100 * s.accepted.mates) / s.accepted.w).toFixed(1);
   const strip = [
+    [String(s.accepted.mates), "Checkmates with Romeo’s Mate"],
+    [mateRate + "%", "Of those wins end in checkmate"],
+    [String(s.h6.mates), "Checkmates after ...h6 6.Nxf7"],
     [String(s.icbm.games), "Caro-Kann ICBM games"],
-    [s.h6.win.toFixed(1) + "%", "Win rate after ...h6 6.Nxf7 (" + s.h6.w + "–" + s.h6.l + ")"],
-    [mateRate + "%", "Of accepted wins end in checkmate"],
-    [s.replies.Kf6.w + "–" + s.replies.Kf6.l, "Against 7...Kf6"],
   ];
   const stripEl = $("strip");
   if (stripEl) {
@@ -30,29 +33,32 @@ export function renderStats(data) {
       .join("");
   }
 
-  // 2. Chapter III: The Ledger — Heraldic Pennants on a linear scale from 0% baseline
+  // 2. Chapter III: The Ledger — Heraldic Pennants leading with checkmates
+  // Drops 63.0% overall win rate, drops "Declined or otherwise", removes all W-L-D / loss counts.
   const rows = [
-    ["Caro-Kann ICBM", "1.e4 c6 … d3, dxe4, Ng5", s.icbm],
-    ["The knight lands on f7", "White plays Nxf7 in the ICBM", s.nxf7],
-    ["The ICBM sacrifice after ...h6", "5...h6 6.Nxf7", s.h6],
     ["Romeo’s Mate", "6...Kxf7 7.Qh5+", s.accepted],
-    ["Declined or otherwise", "Black does not allow Kxf7 Qh5+", s.declined],
+    ["The ICBM sacrifice after ...h6", "5...h6 6.Nxf7", s.h6],
+    ["The knight lands on f7", "White plays Nxf7 in the ICBM", s.nxf7],
+    ["Caro-Kann ICBM", "1.e4 c6 … d3, dxe4, Ng5", s.icbm],
   ];
   const recordsEl = $("records");
   if (recordsEl) {
     recordsEl.innerHTML = rows
-      .map(
-        ([t, sub, r], idx) =>
+      .map(([t, sub, r], idx) => {
+        const mateShare = (100 * r.mates) / r.w;
+        const mateShareStr = mateShare.toFixed(1) + "%";
+        return (
           '<div class="rec" data-rec="' + idx + '">' +
           '<div><h3>' + t + '</h3><p class="sub moves">' + sub + " · " + r.games + " games · " + r.chesscom + " Chess.com · " + r.lichess + " Lichess</p></div>" +
           '<div class="barwrap">' +
-            '<div class="pennant-track" aria-hidden="true"><div class="pennant-flag" style="width:' + r.win + '%"></div></div>' +
-            '<div class="bar-label"><span>' + r.mates + ' wins by checkmate</span><span>Win rate (0–100%)</span></div>' +
+            '<div class="pennant-track" aria-hidden="true"><div class="pennant-flag" style="width:' + mateShare.toFixed(2) + '%"></div></div>' +
+            '<div class="bar-label"><span>' + mateShareStr + ' of wins by checkmate</span><span>Mate share (0–100%)</span></div>' +
           "</div>" +
-          '<div class="rec-nums"><div class="pct">' + r.win.toFixed(1) + '%</div>' +
-          '<div class="wdl">' + fmtRec(r) + "<small>Wins–losses–draws</small></div></div>" +
+          '<div class="rec-nums"><div class="pct">' + r.mates + '</div>' +
+          '<div class="wdl">' + mateShareStr + "<small>Checkmates · mate share</small></div></div>" +
           "</div>"
-      )
+        );
+      })
       .join("");
   }
 
@@ -68,8 +74,8 @@ export function renderStats(data) {
         const r = s.replies[mv];
         return (
           '<div class="reply"><div class="mv moves">7...' + mv + '</div>' +
-          '<div class="big">' + fmtRec(r) + "</div>" +
-          "<p>" + r.games + (r.games === 1 ? " game" : " games") + " · " + note + " · " + r.mates + " by checkmate</p></div>"
+          '<div class="big">' + r.mates + " <small>checkmates</small></div>" +
+          "<p>" + fmtPct(r.win) + " all-time win rate · " + note + " · " + r.games + (r.games === 1 ? " game" : " games") + "</p></div>"
         );
       })
       .join("");
@@ -141,7 +147,7 @@ export function renderStats(data) {
       '</div>';
   }
 
-  // Joust: Global Field vs. Romeo's Record — two lances from a shared 0% baseline
+  // Joust: Global Field vs. Romeo's All-Time Win Rate — two lances from a shared 0% baseline
   const compareEl = $("compare");
   if (compareEl) {
     compareEl.innerHTML = reps
@@ -155,9 +161,9 @@ export function renderStats(data) {
           '<p class="freq">' + pct(glob.games, glob.of) + " of replies · " + glob.games + " games · " + mate + "</p>" +
           '<div class="pair joust-lances">' +
             '<div class="lance-row"><div class="lab"><span>Global Lichess</span><b>' + gw.toFixed(1) + '%</b></div><div class="lance-track"><div class="lance-shaft lance-field" style="width:' + gw.toFixed(2) + '%"></div></div></div>' +
-            '<div class="lance-row"><div class="lab"><span>Romeo’s record</span><b>' + yw.toFixed(1) + '%</b></div><div class="lance-track"><div class="lance-shaft lance-romeo" style="width:' + yw.toFixed(2) + '%"></div></div></div>' +
+            '<div class="lance-row"><div class="lab"><span>Romeo’s all-time win rate</span><b>' + fmtPct(yw) + '</b></div><div class="lance-track"><div class="lance-shaft lance-romeo" style="width:' + yw.toFixed(2) + '%"></div></div></div>' +
           "</div>" +
-          '<div class="rec-line">' + fmtRec(mine) + " · " + mine.games + " games</div></div>"
+          '<div class="rec-line">' + mine.mates + " checkmates · " + mine.games + " games</div></div>"
         );
       })
       .join("");
@@ -172,6 +178,6 @@ export function renderStats(data) {
       pct(bg6.games, bg6.of) +
       " of White players check with 7.Bg6+, and only " +
       pct(qh5.games, qh5.of) +
-      " play 7.Qh5+, Romeo’s Mate, the forced-mate finish. Romeo’s record is Romeo’s own Chess.com and Lichess games.";
+      " play 7.Qh5+, Romeo’s Mate, the forced-mate finish. Romeo’s all-time win rates come from Romeo’s own Chess.com and Lichess games.";
   }
 }
