@@ -34,8 +34,8 @@ export function createLoomScene({ gl } = {}) {
     el,
     enter() {},
     update(lp, ctx) {
-      const loomGlUsed = gl && ctx.pinInView ? gl.renderLoomWeave(lp) : false;
-      if (gl && !ctx.pinInView) gl.renderLoomWeave(0);
+      const active = !!(gl && ctx.pinInView && lp > 0.001 && lp < 0.999);
+      const loomGlUsed = gl ? gl.setPassState("weave", { active, progress: lp }) : false;
 
       if (loomUnder) {
         const rev = clamp01((lp - 0.42) / 0.45);
@@ -59,10 +59,10 @@ export function createLoomScene({ gl } = {}) {
       }
     },
     exit() {
-      if (gl) gl.renderLoomWeave(0);
+      if (gl) gl.setPassState("weave", { active: false, progress: 0 });
     },
     still() {
-      if (gl) gl.renderLoomWeave(0);
+      if (gl) gl.setPassState("weave", { active: false, progress: 0 });
       if (loomCssCurtain) loomCssCurtain.style.opacity = "0";
       if (loomUnder) { loomUnder.style.opacity = "1"; loomUnder.style.transform = "none"; }
     },

@@ -1,11 +1,14 @@
 // js/app.js — Orchestrator: boots data, chess, and navigation first,
-// then mounts the single-scroll Director, modular scenes, WebGL2 layer, and optional audio.
+// then mounts the unified WebGL2 renderer, single-scroll Director, and modular scenes.
 
 import { renderStats } from "./stats.js";
 import { initChess } from "./chess.js";
 import { initNav } from "./nav.js";
 import { initAudio } from "./audio.js";
-import { initGL } from "./gl.js";
+import { createRenderer } from "./gl/renderer.js";
+import { createCurlPass } from "./gl/pass-curl.js";
+import { createInkPass } from "./gl/pass-ink.js";
+import { createWeavePass } from "./gl/pass-weave.js";
 import { createDirector } from "./director.js";
 import { createCoverScene } from "./scenes/cover.js";
 import { createGiftScene, createCurlScene } from "./scenes/gift.js";
@@ -32,11 +35,20 @@ async function boot() {
 
   // Theatrics layer: isolated so any WebGL/scene error never breaks chess or stats
   try {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const gl = reduced ? null : initGL(document.getElementById("gl-stage"));
-    const director = createDirector({ nav, audio, stillMode: reduced });
+    let director = null;
+    const gl = createRenderer(document.getElementById("gl-stage"), {
+      onTierChange(cfg) {
+        if (director) director.setStillMode(cfg.still);
+      },
+    });
+    gl.registerPass("curl", createCurlPass());
+    gl.registerPass("ink", createInkPass());
+    gl.registerPass("weave", createWeavePass());
 
-    director.registerScene(createCoverScene({ reducedMotion: reduced }));
+    const stillMode = gl.getTierConfig().still;
+    director = createDirector({ nav, audio, stillMode });
+
+    director.registerScene(createCoverScene({ reducedMotion: stillMode }));
     director.registerScene(createGiftScene({ chess, gl }));
     director.registerScene(createCurlScene({ gl }));
     director.registerScene(createDoorsScene());

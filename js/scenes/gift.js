@@ -132,8 +132,8 @@ export function createCurlScene({ gl } = {}) {
     el,
     enter() {},
     update(cp, ctx) {
-      const glUsed = gl && ctx.pinInView ? gl.renderPageCurl(cp) : false;
-      if (gl && !ctx.pinInView) gl.renderPageCurl(0);
+      const active = !!(gl && ctx.pinInView && cp > 0.001 && cp < 0.999);
+      const glUsed = gl ? gl.setPassState("curl", { active, progress: cp }) : false;
 
       if (curlUnder) {
         const unfold = clamp01((cp - 0.25) / 0.75);
@@ -152,10 +152,10 @@ export function createCurlScene({ gl } = {}) {
       }
     },
     exit() {
-      if (gl) gl.renderPageCurl(0);
+      if (gl) gl.setPassState("curl", { active: false, progress: 0 });
     },
     still() {
-      if (gl) gl.renderPageCurl(0);
+      if (gl) gl.setPassState("curl", { active: false, progress: 0 });
       if (curlCssSheet) curlCssSheet.style.opacity = "0";
       if (curlUnder) curlUnder.style.transform = "none";
     },

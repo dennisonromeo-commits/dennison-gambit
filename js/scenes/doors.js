@@ -25,8 +25,8 @@ export function createInkScene({ chess, gl } = {}) {
     enter() {},
     update(ip, ctx) {
       const origin = chess && chess.getMatedKingNorm ? chess.getMatedKingNorm() : { x: 0.68, y: 0.25 };
-      const inkGlUsed = gl && ctx.pinInView ? gl.renderInkFlood(ip, origin.x, origin.y) : false;
-      if (gl && !ctx.pinInView) gl.renderInkFlood(0, origin.x, origin.y);
+      const active = !!(gl && ctx.pinInView && ip > 0.001 && ip < 0.999);
+      const inkGlUsed = gl ? gl.setPassState("ink", { active, progress: ip, originX: origin.x, originY: origin.y }) : false;
 
       if (inkUnder) {
         const rev = clamp01((ip - 0.52) / 0.42);
@@ -47,10 +47,10 @@ export function createInkScene({ chess, gl } = {}) {
       }
     },
     exit() {
-      if (gl) gl.renderInkFlood(0, 0.5, 0.5);
+      if (gl) gl.setPassState("ink", { active: false, progress: 0 });
     },
     still() {
-      if (gl) gl.renderInkFlood(0, 0.5, 0.5);
+      if (gl) gl.setPassState("ink", { active: false, progress: 0 });
       if (inkCssBlob) inkCssBlob.style.opacity = "0";
       if (inkUnder) { inkUnder.style.opacity = "1"; inkUnder.style.transform = "none"; }
     },
