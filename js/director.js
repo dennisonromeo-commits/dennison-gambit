@@ -84,7 +84,7 @@ export function createDirector({ nav, audio, stillMode = false, onFrame = null }
     });
 
     const heroBoardEl = document.getElementById("hero-board");
-    const giftSticky = document.querySelector("#gift .gift-sticky");
+    const giftSticky = document.querySelector("#gift .gift-pin");
     if (heroBoardEl) {
       const hr = heroBoardEl.getBoundingClientRect();
       const sr = giftSticky ? giftSticky.getBoundingClientRect() : { top: 0 };

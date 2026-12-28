@@ -1,5 +1,5 @@
 // js/app.js — Orchestrator: boots data, chess, and navigation first,
-// then mounts the unified WebGL2 renderer, single-scroll Director, and modular scenes.
+// then mounts the unified WebGL2 renderer (with living Comet pass), single-scroll Director, and modular scenes.
 
 import { renderStats } from "./stats.js";
 import { initChess } from "./chess.js";
@@ -9,6 +9,7 @@ import { createRenderer } from "./gl/renderer.js";
 import { createCurlPass } from "./gl/pass-curl.js";
 import { createInkPass } from "./gl/pass-ink.js";
 import { createWeavePass } from "./gl/pass-weave.js";
+import { createCometPass } from "./gl/pass-comet.js";
 import { createDirector } from "./director.js";
 import { createCoverScene } from "./scenes/cover.js";
 import { createGiftScene, createCurlScene } from "./scenes/gift.js";
@@ -39,18 +40,50 @@ async function boot() {
     const gl = createRenderer(document.getElementById("gl-stage"), {
       onTierChange(cfg) {
         if (director) director.setStillMode(cfg.still);
+        gl.setPassState("comet", { active: cfg.webgl && !cfg.still });
       },
     });
     gl.registerPass("curl", createCurlPass());
     gl.registerPass("ink", createInkPass());
     gl.registerPass("weave", createWeavePass());
+    gl.registerPass("comet", createCometPass());
 
     const stillMode = gl.getTierConfig().still;
-    director = createDirector({ nav, audio, stillMode });
+    const coverScene = createCoverScene({ reducedMotion: stillMode });
+    const giftScene = createGiftScene({ chess, gl });
+    const curlScene = createCurlScene({ gl });
+    const colophonScene = createColophonScene();
 
-    director.registerScene(createCoverScene({ reducedMotion: stillMode }));
-    director.registerScene(createGiftScene({ chess, gl }));
-    director.registerScene(createCurlScene({ gl }));
+    director = createDirector({
+      nav,
+      audio,
+      stillMode,
+      onFrame(ctx) {
+        if (!gl.isReady() || ctx.stillMode) {
+          gl.setPassState("comet", { active: false });
+          return;
+        }
+        gl.setPassState("comet", {
+          active: true,
+          scrollY: ctx.scrollY,
+          maxScroll: ctx.metrics.maxScroll,
+          globalP: ctx.globalP,
+          velocity: ctx.velocity,
+          chapter: ctx.chapter,
+          heroBoard: ctx.metrics.heroBoard,
+          bands: {
+            cover: director.getSceneMetrics(coverScene),
+            gift: director.getSceneMetrics(giftScene),
+            curl: director.getSceneMetrics(curlScene),
+            colophon: director.getSceneMetrics(colophonScene),
+          },
+        });
+      },
+    });
+
+    director.registerScene(coverScene);
+    director.registerScene(giftScene);
+    director.registerScene(curlScene);
     director.registerScene(createDoorsScene());
     director.registerScene(createInkScene({ chess, gl }));
     director.registerScene(createLedgerScene());
@@ -58,7 +91,7 @@ async function boot() {
     director.registerScene(createMapScene());
     director.registerScene(createLoomScene({ gl }));
     director.registerScene(createTapestriesScene());
-    director.registerScene(createColophonScene());
+    director.registerScene(colophonScene);
 
     director.start();
   } catch (err) {

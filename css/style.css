@@ -3344,3 +3344,15 @@ body.replay-modal-active .top-bar {
     padding-right: 14px;
   }
 }
+
+/* ==========================================================================
+   T2.3: Hide static CSS comet rail & sprite when WebGL2 Comet Engine is active
+   (Light and Still tiers retain the CSS rail as a clean non-WebGL fallback)
+   ========================================================================== */
+html[data-tier="supreme"] .comet-rail,
+html[data-tier="high"] .comet-rail,
+html[data-tier="supreme"] #dio-comet,
+html[data-tier="high"] #dio-comet {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}

@@ -45,7 +45,7 @@ export function createTierMonitor({ initialTier, locked = false, onChange }) {
     // Ignore tab-switch pauses (> 250ms)
     if (dtMs <= 0 || dtMs > 250) return;
 
-    if (dtMs > 28) {
+    if (dtMs > 36) {
       slowAccumMs += dtMs;
       fastAccumMs = 0;
       if (slowAccumMs >= 1000) {
