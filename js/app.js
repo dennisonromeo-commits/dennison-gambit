@@ -31,6 +31,15 @@ async function boot() {
   } catch (err) {
     console.warn("Storybook theatrics fallback active:", err);
   }
+
+  // C3: land hash links precisely after initScenes and font loading
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target) {
+    await document.fonts.ready;
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+  }
 }
 
 boot().catch((err) => {

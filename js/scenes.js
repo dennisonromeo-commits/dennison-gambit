@@ -20,17 +20,8 @@ export function initScenes({ chess, nav, gl, audio }) {
   const giftSec = $("gift");
   const curlSec = $("curl-stage");
 
-  // Skip Cover automatically if loading a section hash (#board, #record, etc.) or repeat visit in same session
-  const hash = window.location.hash;
-  let seenCover = false;
-  try {
-    seenCover = sessionStorage.getItem("romeo_cover_seen") === "1";
-  } catch (e) {}
-
-  const skipHashes = new Set(["#board", "#record", "#global", "#victories", "#gift"]);
-  if (coverSec && (skipHashes.has(hash) || seenCover)) {
-    coverSec.classList.add("cover-skipped");
-  }
+  // H1 & C3: Keep Cover in layout on every visit so the Cover link always works,
+  // the page always has a visible h1, and hash-link scroll targets never shift.
 
   // Pointer/touch gold-leaf shimmer on Cover
   const bookLeaf = $("book-leaf");
@@ -318,11 +309,13 @@ export function initScenes({ chess, nav, gl, audio }) {
           const tilt = Math.sin(rp * Math.PI * 3) * 2.2;
           owlScribe.style.transform = `translate3d(0, ${((1 - rp) * 10).toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
         }
-        recordSec.querySelectorAll(".pennant-flag").forEach((flag, idx) => {
+        // H6: Snap pennants swiftly to their true percentage once in view; never linger at a partial length
+        recordSec.querySelectorAll(".pennant-flag").forEach((flag) => {
+          if (flag.classList.contains("unfurled")) return;
           const fr = flag.getBoundingClientRect();
-          const fp = clamp01((vh - fr.top) / (vh * 0.45));
-          const scale = Math.max(0.18, fp);
-          flag.style.transform = `scaleX(${scale.toFixed(3)})`;
+          if (fr.top < vh * 0.98) {
+            flag.classList.add("unfurled");
+          }
         });
       }
     }
