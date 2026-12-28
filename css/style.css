@@ -3259,3 +3259,87 @@ body.replay-modal-active .top-bar {
     line-height: 1.25;
   }
 }
+
+/* ==========================================================================
+   M2 Cleanup: board coordinates (top-left ranks, lowercase a-h files,
+   alternating dark/light contrast) & phone comet-rail gutter clearance
+   ========================================================================== */
+.cg-wrap coords {
+  opacity: 1;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: none;
+}
+
+/* Ranks: each number sits inside the top-left of its own square, 8 unclipped */
+.cg-wrap coords.ranks {
+  top: 0;
+  left: 0;
+  right: auto;
+  height: 100%;
+  width: 14px;
+}
+
+.cg-wrap coords.ranks coord {
+  transform: none;
+  flex: 1 1 12.5%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 2px 0 0 3px;
+  line-height: 1;
+}
+
+/* Files: lowercase a-h inside bottom-right of each bottom-rank square */
+.cg-wrap coords.files {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 14px;
+  text-transform: lowercase;
+}
+
+.cg-wrap coords.files coord {
+  flex: 1 1 12.5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 3px 2px 0;
+  text-align: right;
+  text-transform: lowercase;
+  line-height: 1;
+}
+
+/* Alternating contrast: dark square tone on light squares, light square tone on dark squares */
+.cg-wrap.orientation-white coords.ranks coord:nth-child(even),
+.cg-wrap.orientation-white coords.files coord:nth-child(even),
+.cg-wrap.orientation-black coords.ranks coord:nth-child(odd),
+.cg-wrap.orientation-black coords.files coord:nth-child(odd) {
+  color: #6E3E1A;
+}
+
+.cg-wrap.orientation-white coords.ranks coord:nth-child(odd),
+.cg-wrap.orientation-white coords.files coord:nth-child(odd),
+.cg-wrap.orientation-black coords.ranks coord:nth-child(even),
+.cg-wrap.orientation-black coords.files coord:nth-child(even) {
+  color: #F5E4BE;
+}
+
+/* Phone comet-rail gutter clearance so the rail never touches text */
+@media (max-width: 767px) {
+  .comet-rail {
+    left: 4px;
+    width: 8px;
+  }
+  .gift-content {
+    padding-left: 26px;
+    padding-right: 14px;
+  }
+  .chapter-inner,
+  .colophon-inner {
+    padding-left: 26px;
+    padding-right: 14px;
+  }
+}

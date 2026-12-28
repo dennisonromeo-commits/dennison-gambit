@@ -27,7 +27,7 @@ export function renderStats(data) {
   ).length;
   const strip = [
     [String(s.accepted.mates), "Checkmates with Romeo’s Mate"],
-    [mateRate + "%", "Of those wins end in checkmate"],
+    [mateRate + "%", "of Romeo's Mate wins end in checkmate"],
     [String(s.h6.mates), "Checkmates after ...h6 6.Nxf7"],
     [forcedMateReplies + " of " + totalReplies, "replies are forced mate"],
   ];
