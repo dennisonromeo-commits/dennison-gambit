@@ -10,11 +10,23 @@ const CHAPTER_LABELS = {
   colophon: "Colophon",
 };
 
+const HASH_MAP = {
+  gift: "#gift",
+  doors: "#board",
+  ledger: "#record",
+  map: "#global",
+  tapestries: "#victories",
+};
+
 export function initNav() {
   const toggle = document.getElementById("ribbon-toggle");
   const drawer = document.getElementById("toc-drawer");
   const closeBtn = document.getElementById("toc-close");
   const currentEl = document.getElementById("ribbon-current");
+  const tocLinks = Array.from(document.querySelectorAll("[data-toc]"));
+  const deskLinks = Array.from(document.querySelectorAll(".desk-nav a"));
+
+  let currentChapter = document.body.dataset.chapter || "";
 
   function setOpen(open) {
     if (!drawer || !toggle) return;
@@ -42,22 +54,19 @@ export function initNav() {
   });
 
   function setActiveChapter(ch) {
-    if (!ch || !CHAPTER_LABELS[ch]) return;
+    if (!ch || !CHAPTER_LABELS[ch] || ch === currentChapter) return;
+    currentChapter = ch;
     document.body.dataset.chapter = ch;
     if (currentEl) currentEl.textContent = CHAPTER_LABELS[ch];
-    document.querySelectorAll("[data-toc]").forEach((a) => {
+    for (let i = 0; i < tocLinks.length; i++) {
+      const a = tocLinks[i];
       a.classList.toggle("on", a.dataset.toc === ch);
-    });
-    const hashMap = {
-      gift: "#gift",
-      doors: "#board",
-      ledger: "#record",
-      map: "#global",
-      tapestries: "#victories",
-    };
-    document.querySelectorAll(".desk-nav a").forEach((a) => {
-      a.classList.toggle("on", a.getAttribute("href") === hashMap[ch]);
-    });
+    }
+    const targetHash = HASH_MAP[ch];
+    for (let i = 0; i < deskLinks.length; i++) {
+      const a = deskLinks[i];
+      a.classList.toggle("on", a.getAttribute("href") === targetHash);
+    }
   }
 
   return { setActiveChapter, setOpen };
